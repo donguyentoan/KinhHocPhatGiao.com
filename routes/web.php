@@ -58,9 +58,6 @@ Route::post('/dang-xuat', function () {
 Route::get('/dashboard', DashboardPage::class)->middleware(['auth', 'admin'])->name('dashboard');
 Route::get('/scriptures/{scripture}/read', [ScriptureReaderController::class, 'show'])->name('scriptures.read');
 Route::get('/scriptures/{scripture}/pdf', [ScriptureReaderController::class, 'pdf'])->name('scriptures.pdf');
-Route::get('/scriptures/{scripture}/page/{page}', [ScriptureReaderController::class, 'page'])
-    ->whereNumber('page')
-    ->name('scriptures.page');
 Route::get('/tien-ich/{slug}', [ToolsController::class, 'show'])->name('tools.show');
 Route::post('/tien-ich/ngoi-thien/start', [ToolsController::class, 'startMeditation'])->name('tools.meditation.start');
 Route::post('/tien-ich/ngoi-thien/complete', [ToolsController::class, 'completeMeditation'])->name('tools.meditation.complete');

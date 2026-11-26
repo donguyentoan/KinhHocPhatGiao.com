@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\Scripture;
 use App\Models\ScriptureCategory;
 use App\Models\Utility;
+use App\Models\DharmaLecture;
 use App\Models\VegetarianRecipe;
 use App\Support\PracticeTracker;
 use Livewire\Attributes\Layout;
@@ -64,13 +65,26 @@ class HomePage extends Component
             ->take($this->visibleScriptures)
             ->get();
 
-        $hasMoreScriptures = Scripture::query()->count() > $popularScriptures->count();
+        // Tận dụng collection: tránh query COUNT thừa
+        $hasMoreScriptures = $popularScriptures->count() >= $this->visibleScriptures;
 
         $dailyWishes = DailyWish::query()->active()->ordered()->get();
 
+        // Lấy 4 bài giảng mới nhất để hiển thị trên trang chủ (dạng card như món chay)
+        $featuredLectures = DharmaLecture::query()
+            ->published()
+            ->ordered()
+            ->take(4)
+            ->get();
+
         return view('livewire.home-page', [
             'utilities' => Utility::query()->where('is_active', true)->orderBy('sort_order')->get(),
-            'categories' => ScriptureCategory::query()->withCount('scriptures')->get(),
+            // Gộp danh mục trùng tên, giữ bản có nhiều bài nhất
+            'categories' => ScriptureCategory::query()->withCount('scriptures')->get()
+                ->sortByDesc('scriptures_count')
+                ->unique('name')
+                ->sortBy('id')
+                ->values(),
             'popularScriptures' => $popularScriptures,
             'hasMoreScriptures' => $hasMoreScriptures,
             'popularPosts' => Post::query()
@@ -81,6 +95,7 @@ class HomePage extends Component
                 ->get(),
             'dailyWishes' => $dailyWishes,
             'featuredRecipes' => VegetarianRecipe::query()->published()->ordered()->take(4)->get(),
+            'featuredLectures' => $featuredLectures,
         ]);
     }
 }

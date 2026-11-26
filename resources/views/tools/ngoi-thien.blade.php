@@ -209,6 +209,22 @@
                 }
             });
 
+            (function applyPresetFromUrl() {
+                var params = new URLSearchParams(window.location.search);
+                var preset = parseInt(params.get('minutes'), 10);
+                if (!Number.isFinite(preset) || preset < 1 || preset > 240) return;
+                if (!applyDuration(preset)) return;
+                var presetBtn = document.querySelector('.duration-btn[data-min="' + preset + '"]');
+                if (presetBtn) {
+                    customPanel.classList.add('hidden');
+                    setActiveDuration(presetBtn);
+                } else {
+                    customPanel.classList.remove('hidden');
+                    customMinutesInput.value = String(preset);
+                    setActiveDuration(customBtn);
+                }
+            })();
+
             async function postJson(url, payload) {
                 const response = await fetch(url, {
                     method: 'POST',

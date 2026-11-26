@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Scripture;
+use App\Services\ScripturePageRenderer;
+use App\Services\ScripturePdfPageCounter;
 use App\Support\PracticeTracker;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ScriptureReaderController extends Controller
 {
-    public function show(Scripture $scripture, PracticeTracker $tracker)
+    public function show(Scripture $scripture, PracticeTracker $tracker, ScripturePdfPageCounter $pageCounter)
     {
         $scripture->loadMissing('category');
 
@@ -24,8 +27,15 @@ class ScriptureReaderController extends Controller
         $shouldUsePdf = $hasPdfSource && ($readerMode === 'pdf' || $readerMode === 'auto');
 
         $pdfUrl = null;
+        $pdfPageCount = null;
         if ($shouldUsePdf) {
             $pdfUrl = route('scriptures.pdf', $scripture);
+
+            // Số trang PDF dùng để dựng bộ điều hướng trang (hiển thị "/ N trang").
+            $pdfAbsolutePath = $this->resolveStoredFilePath((string) $scripture->content_file_path);
+            if ($pdfAbsolutePath !== null) {
+                $pdfPageCount = $pageCounter->count($pdfAbsolutePath);
+            }
         }
 
         $rawContent = trim((string) ($scripture->content_text ?: $scripture->summary));
@@ -46,6 +56,7 @@ class ScriptureReaderController extends Controller
             'scripture' => $scripture,
             'pages' => $pages,
             'pdfUrl' => $pdfUrl,
+            'pdfPageCount' => $pdfPageCount,
         ]);
     }
 
@@ -61,6 +72,46 @@ class ScriptureReaderController extends Controller
         return response()->file($absolutePath, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . basename($absolutePath) . '"',
+        ]);
+    }
+
+    /**
+     * Trả về ảnh JPEG của một trang PDF (render on-demand ở server bằng PyMuPDF).
+     *
+     * Thay thế cho pdf.js chạy ở trình duyệt: client chỉ tải ảnh thông thường
+     * (cache được) thay vì tải thư viện PDF và rasterize trên main thread.
+     */
+    public function page(Scripture $scripture, int $page, ScripturePageRenderer $renderer): BinaryFileResponse
+    {
+        $relativePath = (string) $scripture->content_file_path;
+        $isPdfSource = $relativePath !== '' && Str::endsWith(strtolower($relativePath), '.pdf');
+        abort_unless($isPdfSource, 404);
+
+        $absolutePath = $this->resolveStoredFilePath($relativePath);
+        abort_unless($absolutePath !== null, 404);
+
+        $width = (int) request()->integer('w', 672);
+        $width = max(320, min($width, 1600));
+
+        $cached = $renderer->cachedPath($scripture->id, $page, $width);
+        if ($cached !== null) {
+            return $this->imageResponse($cached);
+        }
+
+        $rendered = $renderer->render($scripture->id, $page, $absolutePath, $width);
+        abort_unless($rendered !== null, 404);
+
+        return $this->imageResponse($rendered);
+    }
+
+    private function imageResponse(string $path): BinaryFileResponse
+    {
+        $etag = '"'.md5($path).':'.(string) filemtime($path).'"';
+
+        return response()->file($path, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'ETag' => $etag,
         ]);
     }
 

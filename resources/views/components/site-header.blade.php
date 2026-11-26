@@ -21,7 +21,6 @@
             
             <a href="{{ route('tools.show', 'doc-kinh') }}" class="whitespace-nowrap text-sm {{ $navClass('doc-kinh') }}" @if($slug === 'doc-kinh') aria-current="page" @endif>Đọc Kinh</a>
             <a href="{{ route('tools.show', 'hai-loc-phap-cu') }}" class="whitespace-nowrap text-sm {{ $navClass('hai-loc-phap-cu') }}" @if($slug === 'hai-loc-phap-cu') aria-current="page" @endif>Pháp Cú</a>
-            <a href="{{ route('tools.show', 'truc-nghiem-phat-giao') }}" class="whitespace-nowrap text-sm {{ $navClass('truc-nghiem-phat-giao') }}" @if($slug === 'truc-nghiem-phat-giao') aria-current="page" @endif>Trắc nghiệm</a>
             <a href="{{ route('tools.show', 'ngoi-thien') }}" class="whitespace-nowrap text-sm {{ $navClass('ngoi-thien') }}" @if($slug === 'ngoi-thien') aria-current="page" @endif>Ngồi Thiền</a>
             <a href="{{ route('tools.show', 'nhac-thien') }}" class="whitespace-nowrap text-sm {{ $navClass('nhac-thien') }}" @if($slug === 'nhac-thien') aria-current="page" @endif>Nhạc Thiền</a>
             <a href="{{ route('tools.show', 'may-niem-phat') }}" class="whitespace-nowrap text-sm {{ $navClass('may-niem-phat') }}" @if($slug === 'may-niem-phat') aria-current="page" @endif>Máy niệm Phật</a>
@@ -32,7 +31,7 @@
             <x-auth-nav class="hidden sm:flex shrink-0 !justify-end !gap-1 sm:!gap-2 md:!gap-3" />
             <a
                 href="{{ route('account') }}"
-                class="group relative shrink-0 order-2 rounded-lg text-[#4a2c11] hover:bg-[#efe7d5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/40 transition-all sm:px-3 sm:py-2 lg:px-5"
+                class="group relative shrink-0 order-2 rounded-lg text-[#4a2c11] hover:bg-[#efe7d5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/40 sm:px-3 sm:py-2 lg:px-5"
                 aria-label="Tài khoản tu học — {{ $greetingName }}"
                 title="{{ $greetingName }}"
             >

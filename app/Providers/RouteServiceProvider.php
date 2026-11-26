@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use App\Models\DharmaLecture;
 use App\Models\Post;
 use App\Models\VegetarianRecipe;
 
@@ -36,6 +37,13 @@ class RouteServiceProvider extends ServiceProvider
 
         Route::bind('recipe', function (string $value) {
             return VegetarianRecipe::query()
+                ->where('slug', $value)
+                ->published()
+                ->firstOrFail();
+        });
+
+        Route::bind('lecture', function (string $value) {
+            return DharmaLecture::query()
                 ->where('slug', $value)
                 ->published()
                 ->firstOrFail();

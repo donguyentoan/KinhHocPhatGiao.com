@@ -53,11 +53,19 @@ class VegetarianRecipe extends Model
 
     public function teaser(): string
     {
-        if (filled($this->excerpt)) {
-            return $this->excerpt;
+        // Cache trong static để tránh preg_replace + Str::limit lặp lại
+        static $cache = [];
+
+        $cacheKey = spl_object_id($this);
+        if (isset($cache[$cacheKey])) {
+            return $cache[$cacheKey];
         }
 
-        return Str::limit(preg_replace('/\s+/', ' ', (string) $this->content), 160);
+        if (filled($this->excerpt)) {
+            return $cache[$cacheKey] = $this->excerpt;
+        }
+
+        return $cache[$cacheKey] = Str::limit(preg_replace('/\s+/', ' ', (string) $this->content), 160);
     }
 
     public function difficultyLabel(): string

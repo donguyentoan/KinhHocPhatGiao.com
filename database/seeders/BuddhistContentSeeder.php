@@ -18,7 +18,10 @@ class BuddhistContentSeeder extends Seeder
             ['name' => 'Mật Chú', 'description' => 'Các chân ngôn và thần chú phổ biến.', 'color_class' => 'text-purple-700'],
             ['name' => 'Tụng Hằng Ngày', 'description' => 'Nghi thức tụng niệm sớm tối.', 'color_class' => 'text-blue-700'],
             ['name' => 'Văn Sám Hối', 'description' => 'Các bài văn sám nguyện, thanh tịnh thân tâm.', 'color_class' => 'text-emerald-700'],
-        ])->map(fn (array $item) => ScriptureCategory::query()->create($item))->keyBy('name');
+        ])->map(fn (array $item) => ScriptureCategory::query()->firstOrCreate(
+            ['name' => $item['name']],
+            ['description' => $item['description'], 'color_class' => $item['color_class']]
+        ))->keyBy('name');
 
         Scripture::query()->insert([
             [
@@ -102,7 +105,6 @@ class BuddhistContentSeeder extends Seeder
             ['name' => 'Sự kiện trong năm', 'link_url' => '/tien-ich/su-kien-trong-nam'],
             ['name' => 'Liên hệ hỗ trợ', 'link_url' => '/tien-ich/lien-he-ho-tro'],
             ['name' => 'Cây Bồ Đề Pháp Cú', 'link_url' => '/tien-ich/hai-loc-phap-cu'],
-            ['name' => 'Trắc nghiệm Phật giáo', 'link_url' => '/tien-ich/truc-nghiem-phat-giao'],
         ];
 
         foreach ($utilities as $index => $row) {

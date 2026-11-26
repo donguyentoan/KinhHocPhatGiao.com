@@ -3,10 +3,10 @@
 namespace App\Livewire;
 
 use App\Models\DailyWish;
+use App\Models\DharmaLecture;
 use App\Models\Post;
 use App\Models\PracticeActivity;
 use App\Models\PracticeProfile;
-use App\Models\QuizQuestion;
 use App\Models\Scripture;
 use App\Models\ScriptureCategory;
 use App\Models\Utility;
@@ -16,9 +16,11 @@ use App\Support\PracticeActivityPresenter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -35,8 +37,8 @@ class DashboardPage extends Component
     public bool $showPostModal = false;
     public bool $showUtilityModal = false;
     public bool $showDailyWishModal = false;
-    public bool $showQuizQuestionModal = false;
     public bool $showRecipeModal = false;
+    public bool $showLectureModal = false;
 
     public array $scriptureForm = [
         'title' => '',
@@ -72,6 +74,21 @@ class DashboardPage extends Component
         'sort_order' => 0,
     ];
 
+    public array $lectureForm = [
+        'title' => '',
+        'slug' => '',
+        'category' => DharmaLecture::CATEGORY_PHAP_HOC,
+        'excerpt' => '',
+        'transcript' => '',
+        'speaker' => 'Thiền sư Nguyên Tuệ',
+        'audio_path' => '',
+        'duration_seconds' => '',
+        'published_at' => '',
+        'sort_order' => 0,
+    ];
+
+    public string $lectureFilter = 'all';
+
     public array $categoryForm = [
         'name' => '',
         'description' => '',
@@ -100,24 +117,10 @@ class DashboardPage extends Component
 
     public ?int $editingDailyWishId = null;
 
-    public array $quizQuestionForm = [
-        'topic' => '',
-        'question' => '',
-        'option_a' => '',
-        'option_b' => '',
-        'option_c' => '',
-        'option_d' => '',
-        'correct_answer' => 'A',
-        'explanation' => '',
-        'sort_order' => 1,
-        'is_active' => true,
-    ];
-
-    public ?int $editingQuizQuestionId = null;
-
     public ?int $editingScriptureId = null;
     public ?int $editingPostId = null;
     public ?int $editingRecipeId = null;
+    public ?int $editingLectureId = null;
     public ?int $editingCategoryId = null;
     public ?int $editingUtilityId = null;
 
@@ -125,6 +128,9 @@ class DashboardPage extends Component
     public $scriptureContentFile = null;
     public $postImageFile = null;
     public $recipeImageFile = null;
+
+    #[Validate('nullable|file|mimes:mp3,m4a,wav|max:102400')]
+    public $lectureAudioFile = null;
     public ?string $scriptureImagePreview = null;
     public ?string $postImagePreview = null;
     public ?string $recipeImagePreview = null;
@@ -237,19 +243,26 @@ class DashboardPage extends Component
      */
     protected function pendingMigrationNames(): array
     {
+        // Cache trong static trong cùng request để tránh đọc filesystem nhiều lần
+        static $cache = null;
+
+        if ($cache !== null) {
+            return $cache;
+        }
+
         try {
             $migrator = app('migrator');
 
             if (! $migrator->repositoryExists()) {
-                return [];
+                return $cache = [];
             }
 
             $files = $migrator->getMigrationFiles([database_path('migrations')]);
             $ran = $migrator->getRepository()->getRan();
 
-            return collect($files)->keys()->diff($ran)->values()->all();
+            return $cache = collect($files)->keys()->diff($ran)->values()->all();
         } catch (\Throwable) {
-            return [];
+            return $cache = [];
         }
     }
 
@@ -578,6 +591,117 @@ class DashboardPage extends Component
         $this->recipeForm['slug'] = VegetarianRecipe::slugFromTitle($value);
     }
 
+    public function setLectureFilter(string $filter): void
+    {
+        $this->lectureFilter = $filter;
+        $this->resetPage('lecturesPage');
+    }
+
+    public function openLectureModal(?int $id = null): void
+    {
+        $this->resetErrorBag();
+        if ($id) {
+            $this->editLecture($id);
+        } else {
+            $this->resetLectureForm();
+        }
+        $this->showLectureModal = true;
+    }
+
+    public function closeLectureModal(): void
+    {
+        $this->showLectureModal = false;
+        $this->resetLectureForm();
+    }
+
+    public function saveLecture(): void
+    {
+        $validated = $this->validate([
+            'lectureForm.title' => ['required', 'string', 'max:255'],
+            'lectureForm.slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'lectureForm.category' => ['required', Rule::in([DharmaLecture::CATEGORY_PHAP_HOC, DharmaLecture::CATEGORY_PHAP_HANH])],
+            'lectureForm.excerpt' => ['nullable', 'string', 'max:500'],
+            'lectureForm.transcript' => ['nullable', 'string'],
+            'lectureForm.speaker' => ['nullable', 'string', 'max:255'],
+            'lectureForm.audio_path' => ['nullable', 'string', 'max:2048'],
+            'lectureForm.duration_seconds' => ['nullable', 'integer', 'min:1', 'max:86400'],
+            'lectureForm.published_at' => ['nullable', 'date'],
+            'lectureForm.sort_order' => ['nullable', 'integer', 'min:0'],
+            'lectureAudioFile' => ['nullable', 'file', 'mimes:mp3,m4a,wav', 'max:102400'],
+        ]);
+
+        $data = $validated['lectureForm'];
+        $data['slug'] = filled($data['slug'] ?? null)
+            ? $data['slug']
+            : DharmaLecture::slugFromTitle($data['title']);
+
+        if ($this->editingLectureId) {
+            $conflict = DharmaLecture::query()
+                ->where('slug', $data['slug'])
+                ->whereKeyNot($this->editingLectureId)
+                ->exists();
+            if ($conflict) {
+                $data['slug'] = $data['slug'].'-'.$this->editingLectureId;
+            }
+        }
+
+        $data['published_at'] = filled($data['published_at'] ?? null)
+            ? Carbon::parse($data['published_at'])
+            : null;
+        $data['duration_seconds'] = filled($data['duration_seconds'] ?? null)
+            ? (int) $data['duration_seconds']
+            : null;
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
+        if ($this->lectureAudioFile) {
+            $path = $this->lectureAudioFile->store('lectures', 'public');
+            $data['audio_path'] = $path;
+        } elseif (! filled($data['audio_path'] ?? null)) {
+            unset($data['audio_path']);
+        }
+
+        DharmaLecture::query()->updateOrCreate(
+            ['id' => $this->editingLectureId],
+            $data
+        );
+
+        $this->closeLectureModal();
+    }
+
+    public function editLecture(int $id): void
+    {
+        $lecture = DharmaLecture::query()->findOrFail($id);
+        $this->editingLectureId = $id;
+        $this->lectureForm = [
+            'title' => $lecture->title,
+            'slug' => $lecture->slug,
+            'category' => $lecture->category,
+            'excerpt' => $lecture->excerpt ?? '',
+            'transcript' => $lecture->transcript ?? '',
+            'speaker' => $lecture->speaker ?? '',
+            'audio_path' => $lecture->audio_path ?? '',
+            'duration_seconds' => $lecture->duration_seconds !== null ? (string) $lecture->duration_seconds : '',
+            'published_at' => optional($lecture->published_at)->format('Y-m-d\TH:i'),
+            'sort_order' => $lecture->sort_order,
+        ];
+    }
+
+    public function deleteLecture(int $id): void
+    {
+        DharmaLecture::query()->whereKey($id)->delete();
+        if ($this->editingLectureId === $id) {
+            $this->resetLectureForm();
+        }
+    }
+
+    public function updatedLectureFormTitle(string $value): void
+    {
+        if ($this->editingLectureId || filled($this->lectureForm['slug'] ?? null)) {
+            return;
+        }
+        $this->lectureForm['slug'] = DharmaLecture::slugFromTitle($value);
+    }
+
     public function openCategoryModal(?int $id = null): void
     {
         $this->resetErrorBag();
@@ -830,98 +954,6 @@ class DashboardPage extends Component
         ]);
     }
 
-    public function openQuizQuestionModal(?int $id = null): void
-    {
-        $this->resetErrorBag();
-        if ($id) {
-            $this->editQuizQuestion($id);
-        } else {
-            $this->resetQuizQuestionForm();
-        }
-        $this->showQuizQuestionModal = true;
-    }
-
-    public function closeQuizQuestionModal(): void
-    {
-        $this->showQuizQuestionModal = false;
-        $this->resetQuizQuestionForm();
-    }
-
-    public function saveQuizQuestion(): void
-    {
-        $validated = $this->validate([
-            'quizQuestionForm.topic' => ['required', 'string', 'max:120'],
-            'quizQuestionForm.question' => ['required', 'string', 'max:5000'],
-            'quizQuestionForm.option_a' => ['required', 'string', 'max:500'],
-            'quizQuestionForm.option_b' => ['required', 'string', 'max:500'],
-            'quizQuestionForm.option_c' => ['required', 'string', 'max:500'],
-            'quizQuestionForm.option_d' => ['required', 'string', 'max:500'],
-            'quizQuestionForm.correct_answer' => ['required', Rule::in(['A', 'B', 'C', 'D'])],
-            'quizQuestionForm.explanation' => ['required', 'string', 'max:5000'],
-            'quizQuestionForm.sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
-            'quizQuestionForm.is_active' => ['required', 'boolean'],
-        ]);
-
-        if ($this->editingQuizQuestionId) {
-            QuizQuestion::query()->whereKey($this->editingQuizQuestionId)->update($validated['quizQuestionForm']);
-        } else {
-            QuizQuestion::query()->create($validated['quizQuestionForm']);
-        }
-
-        $this->closeQuizQuestionModal();
-    }
-
-    public function editQuizQuestion(int $id): void
-    {
-        $question = QuizQuestion::query()->findOrFail($id);
-        $this->editingQuizQuestionId = $id;
-        $this->quizQuestionForm = [
-            'topic' => $question->topic,
-            'question' => $question->question,
-            'option_a' => $question->option_a,
-            'option_b' => $question->option_b,
-            'option_c' => $question->option_c,
-            'option_d' => $question->option_d,
-            'correct_answer' => $question->correct_answer,
-            'explanation' => $question->explanation,
-            'sort_order' => $question->sort_order,
-            'is_active' => $question->is_active,
-        ];
-    }
-
-    public function deleteQuizQuestion(int $id): void
-    {
-        QuizQuestion::query()->whereKey($id)->delete();
-        if ($this->editingQuizQuestionId === $id) {
-            $this->resetQuizQuestionForm();
-        }
-    }
-
-    public function toggleQuizQuestion(int $id): void
-    {
-        $question = QuizQuestion::query()->findOrFail($id);
-        $question->update([
-            'is_active' => ! $question->is_active,
-        ]);
-    }
-
-    public function resetQuizQuestionForm(): void
-    {
-        $this->editingQuizQuestionId = null;
-        $this->quizQuestionForm = [
-            'topic' => '',
-            'question' => '',
-            'option_a' => '',
-            'option_b' => '',
-            'option_c' => '',
-            'option_d' => '',
-            'correct_answer' => 'A',
-            'explanation' => '',
-            'sort_order' => (int) (QuizQuestion::query()->max('sort_order') ?? 0) + 1,
-            'is_active' => true,
-        ];
-    }
-
     public function resetDailyWishForm(): void
     {
         $this->editingDailyWishId = null;
@@ -986,6 +1018,24 @@ class DashboardPage extends Component
         ];
     }
 
+    public function resetLectureForm(): void
+    {
+        $this->editingLectureId = null;
+        $this->lectureAudioFile = null;
+        $this->lectureForm = [
+            'title' => '',
+            'slug' => '',
+            'category' => DharmaLecture::CATEGORY_PHAP_HOC,
+            'excerpt' => '',
+            'transcript' => '',
+            'speaker' => 'Thiền sư Nguyên Tuệ',
+            'audio_path' => '',
+            'duration_seconds' => '',
+            'published_at' => '',
+            'sort_order' => 0,
+        ];
+    }
+
     public function resetCategoryForm(): void
     {
         $this->editingCategoryId = null;
@@ -1009,9 +1059,26 @@ class DashboardPage extends Component
 
     public function render()
     {
-        $totalScriptures = Scripture::query()->count();
-        $totalPosts = Post::query()->count();
-        $totalRecipes = VegetarianRecipe::query()->count();
+        // Gộp tất cả count thành 1 query duy nhất để giảm tải DB
+        $statsRaw = DB::selectOne("
+            SELECT
+                (SELECT COUNT(*) FROM scriptures) AS scriptures,
+                (SELECT COUNT(*) FROM posts) AS posts,
+                (SELECT COUNT(*) FROM vegetarian_recipes) AS recipes,
+                (SELECT COUNT(*) FROM scripture_categories) AS categories,
+                (SELECT COUNT(*) FROM utilities) AS utilities
+        ");
+
+        $totalScriptures = (int) $statsRaw->scriptures;
+        $totalPosts = (int) $statsRaw->posts;
+        $totalRecipes = (int) $statsRaw->recipes;
+
+        $lectureQuery = DharmaLecture::query()->ordered();
+        if ($this->lectureFilter === DharmaLecture::CATEGORY_PHAP_HOC) {
+            $lectureQuery->category(DharmaLecture::CATEGORY_PHAP_HOC);
+        } elseif ($this->lectureFilter === DharmaLecture::CATEGORY_PHAP_HANH) {
+            $lectureQuery->category(DharmaLecture::CATEGORY_PHAP_HANH);
+        }
 
         $practiceProfileQuery = PracticeProfile::query()
             ->withCount('activities')
@@ -1028,12 +1095,15 @@ class DashboardPage extends Component
                 ['label' => 'Tổng Kinh Văn', 'value' => number_format($totalScriptures), 'description' => 'Dữ liệu hiện có'],
                 ['label' => 'Bài Viết', 'value' => number_format($totalPosts), 'description' => 'Đã xuất bản'],
                 ['label' => 'Món Chay', 'value' => number_format($totalRecipes), 'description' => 'Công thức'],
-                ['label' => 'Loại Kinh', 'value' => number_format(ScriptureCategory::query()->count()), 'description' => 'Danh mục'],
-                ['label' => 'Tiện Ích', 'value' => number_format(Utility::query()->count()), 'description' => 'Đang hoạt động'],
+                ['label' => 'Loại Kinh', 'value' => number_format((int) $statsRaw->categories), 'description' => 'Danh mục'],
+                ['label' => 'Tiện Ích', 'value' => number_format((int) $statsRaw->utilities), 'description' => 'Đang hoạt động'],
             ],
             'scriptures' => Scripture::query()->with('category')->latest()->paginate(15, ['*'], 'scripturesPage'),
             'posts' => Post::query()->latest('published_at')->paginate(15, ['*'], 'postsPage'),
             'recipes' => VegetarianRecipe::query()->orderBy('sort_order')->latest('published_at')->paginate(15, ['*'], 'recipesPage'),
+            'lectures' => $lectureQuery->paginate(15, ['*'], 'lecturesPage'),
+            'lecturePhapHocCount' => DharmaLecture::query()->category(DharmaLecture::CATEGORY_PHAP_HOC)->count(),
+            'lecturePhapHanhCount' => DharmaLecture::query()->category(DharmaLecture::CATEGORY_PHAP_HANH)->count(),
             'categories' => ScriptureCategory::query()->withCount('scriptures')->orderBy('name')->paginate(12, ['*'], 'categoriesPage'),
             'allCategories' => ScriptureCategory::query()->orderBy('name')->get(),
             'utilities' => Utility::query()->orderBy('sort_order')->paginate(12, ['*'], 'utilitiesPage'),
@@ -1042,9 +1112,6 @@ class DashboardPage extends Component
             'practiceProfileHistory' => $this->practiceProfileHistoryPayload(),
             'practiceActivityFilterOptions' => PracticeActivityPresenter::filterOptions(),
             'dailyWishes' => DailyWish::query()->ordered()->paginate(15, ['*'], 'dailyWishesPage'),
-            'quizQuestions' => QuizQuestion::query()->ordered()->paginate(15, ['*'], 'quizQuestionsPage'),
-            'quizQuestionCount' => QuizQuestion::query()->count(),
-            'quizQuestionActiveCount' => QuizQuestion::query()->where('is_active', true)->count(),
         ]);
     }
 }

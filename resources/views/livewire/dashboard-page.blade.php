@@ -8,15 +8,15 @@
             {{-- <span class="font-serif text-2xl font-bold">An Nhiên</span> --}}
         </div>
         <nav class="space-y-2 flex-1">
-            <button wire:click="setSection('tong-quan')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'tong-quan'])><x-icon name="layout-dashboard" class="w-5 h-5" />Tổng quan</button>
-            <button wire:click="setSection('kinh-phat')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'kinh-phat'])><x-icon name="scroll" class="w-5 h-5" />Kinh Phật</button>
-            <button wire:click="setSection('loai-kinh')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'loai-kinh'])><x-icon name="layers" class="w-5 h-5" />Loại Kinh</button>
-            <button wire:click="setSection('bai-viet')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'bai-viet'])><x-icon name="pen-tool" class="w-5 h-5" />Bài viết</button>
-            <button wire:click="setSection('mon-chay')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'mon-chay'])><i class="fa-solid fa-leaf w-5 h-5 text-center" aria-hidden="true"></i>Món chay</button>
-            <button wire:click="setSection('tien-ich')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'tien-ich'])><x-icon name="component" class="w-5 h-5" />Tiện ích</button>
-            <button wire:click="setSection('truc-nghiem')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'truc-nghiem'])><x-icon name="pen-tool" class="w-5 h-5" />Trắc nghiệm</button>
-            <button wire:click="setSection('loi-nguyen')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'loi-nguyen'])><x-icon name="flower-2" class="w-5 h-5" />Lời nguyện</button>
-            <button wire:click="setSection('phat-tu')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all text-[#4a2c11]/60', 'active' => $activeSection === 'phat-tu'])><x-icon name="users" class="w-5 h-5" />Phật tử</button>
+            <button wire:click="setSection('tong-quan')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'tong-quan'])><x-icon name="layout-dashboard" class="w-5 h-5" />Tổng quan</button>
+            <button wire:click="setSection('kinh-phat')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'kinh-phat'])><x-icon name="scroll" class="w-5 h-5" />Kinh Phật</button>
+            <button wire:click="setSection('loai-kinh')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'loai-kinh'])><x-icon name="layers" class="w-5 h-5" />Loại Kinh</button>
+            <button wire:click="setSection('bai-viet')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'bai-viet'])><x-icon name="pen-tool" class="w-5 h-5" />Bài viết</button>
+            <button wire:click="setSection('mon-chay')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'mon-chay'])><i class="fa-solid fa-leaf w-5 h-5 text-center" aria-hidden="true"></i>Món chay</button>
+            <button wire:click="setSection('bai-giang')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'bai-giang'])><i class="fa-solid fa-headphones w-5 h-5 text-center" aria-hidden="true"></i>Bài giảng</button>
+            <button wire:click="setSection('tien-ich')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'tien-ich'])><x-icon name="component" class="w-5 h-5" />Tiện ích</button>
+            <button wire:click="setSection('loi-nguyen')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'loi-nguyen'])><x-icon name="flower-2" class="w-5 h-5" />Lời nguyện</button>
+            <button wire:click="setSection('phat-tu')" @class(['sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-colors text-[#4a2c11]/60', 'active' => $activeSection === 'phat-tu'])><x-icon name="users" class="w-5 h-5" />Phật tử</button>
         </nav>
     </aside>
 
@@ -41,8 +41,8 @@
                         'loai-kinh' => 'Quản lý Loại Kinh',
                         'bai-viet' => 'Danh sách Bài viết',
                         'mon-chay' => 'Món chay thanh đạm',
+                        'bai-giang' => 'Bài giảng Thiền sư Nguyên Tuệ',
                         'tien-ich' => 'Trung tâm Tiện ích',
-                        'truc-nghiem' => 'Trắc nghiệm Phật giáo',
                         'loi-nguyen' => 'Lời nguyện & quán chiếu (trang chủ)',
                         'phat-tu' => 'Phật tử đã lưu tài khoản tu học',
                     ];
@@ -176,7 +176,7 @@
                             <input type="text" placeholder="Tìm kiếm kinh văn..." class="pl-12 pr-6 py-3 glass rounded-full w-full md:w-80 focus:outline-none">
                             <x-icon name="search" class="absolute left-4 top-3.5 text-[#8b5e34]/40 w-5 h-5" />
                         </div>
-                        <button wire:click="openScriptureModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#8b5e34] transition-all">
+                        <button wire:click="openScriptureModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#8b5e34] transition-colors">
                             <x-icon name="plus" class="w-5 h-5" /> Thêm Kinh Phật
                         </button>
                     </div>
@@ -191,7 +191,7 @@
                         </thead>
                         <tbody class="text-sm">
                             @foreach($scriptures as $scripture)
-                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-all" wire:key="dash-scripture-{{ $scripture->id }}">
+                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-colors" wire:key="dash-scripture-{{ $scripture->id }}">
                                     <td class="py-4 font-bold text-[#4a2c11]">{{ $scripture->title }}</td>
                                     <td class="py-4">{{ optional($scripture->category)->name }}</td>
                                     <td class="py-4">{{ $scripture->created_at->format('d/m/Y') }}</td>
@@ -211,7 +211,7 @@
                 <div class="glass p-8 rounded-[2.5rem] shadow-sm">
                     <div class="flex justify-between items-center mb-8">
                         <h3 class="text-xl font-serif font-bold">Phân Loại Kinh</h3>
-                        <button wire:click="openCategoryModal" class="text-sm px-6 py-2.5 bg-[#8b5e34] text-white rounded-full font-bold hover:shadow-lg transition-all">+ Thêm Loại Mới</button>
+                        <button wire:click="openCategoryModal" class="text-sm px-6 py-2.5 bg-[#8b5e34] text-white rounded-full font-bold hover:shadow-lg transition-colors">+ Thêm Loại Mới</button>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         @foreach($categories as $category)
@@ -238,7 +238,7 @@
                             <input type="text" placeholder="Tìm tiêu đề bài viết..." class="pl-12 pr-6 py-3 glass rounded-full w-full md:w-80 focus:outline-none">
                             <x-icon name="search" class="absolute left-4 top-3.5 text-[#8b5e34]/40 w-5 h-5" />
                         </div>
-                        <button wire:click="openPostModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#8b5e34] transition-all shadow-lg">
+                        <button wire:click="openPostModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#8b5e34] transition-colors shadow-lg">
                             <x-icon name="pen-tool" class="w-5 h-5" /> Viết Bài Mới
                         </button>
                     </div>
@@ -253,7 +253,7 @@
                         </thead>
                         <tbody class="text-sm">
                             @foreach($posts as $post)
-                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-all" wire:key="dash-post-{{ $post->id }}">
+                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-colors" wire:key="dash-post-{{ $post->id }}">
                                     <td class="py-5 font-bold text-[#4a2c11]">{{ $post->title }}</td>
                                     <td class="py-5"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase">Công khai</span></td>
                                     <td class="py-5 text-gray-500">{{ optional($post->published_at)->format('d/m/Y') }}</td>
@@ -273,7 +273,7 @@
                 <div class="glass p-8 rounded-[2.5rem] shadow-sm">
                     <div class="flex flex-col md:flex-row justify-between gap-4 mb-8">
                         <p class="text-sm text-[#8b5e34]/70 max-w-xl">Quản lý công thức món chay — hiển thị tại <a href="{{ route('recipes.index') }}" target="_blank" class="font-bold underline">/mon-chay</a> và mục trên trang chủ.</p>
-                        <button wire:click="openRecipeModal" type="button" class="bg-[#5a7a5a] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#4a6b4a] transition-all shadow-lg shrink-0">
+                        <button wire:click="openRecipeModal" type="button" class="bg-[#5a7a5a] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#4a6b4a] transition-colors shadow-lg shrink-0">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm món mới
                         </button>
                     </div>
@@ -289,7 +289,7 @@
                         </thead>
                         <tbody class="text-sm">
                             @foreach($recipes as $recipe)
-                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#5a7a5a]/5 transition-all" wire:key="dash-recipe-{{ $recipe->id }}">
+                                <tr class="border-b border-[#8b5e34]/5 hover:bg-[#5a7a5a]/5 transition-colors" wire:key="dash-recipe-{{ $recipe->id }}">
                                     <td class="py-5 font-bold text-[#4a2c11]">{{ $recipe->title }}</td>
                                     <td class="py-5 text-gray-500 font-mono text-xs">{{ $recipe->slug }}</td>
                                     <td class="py-5">
@@ -313,15 +313,87 @@
                 </div>
             @endif
 
+            @if($activeSection === 'bai-giang')
+                <div class="glass p-8 rounded-[2.5rem] shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+                        <div>
+                            <p class="text-sm text-[#8b5e34]/70 max-w-xl">
+                                Quản lý audio bài giảng — hiển thị tại
+                                <a href="{{ route('lectures.index') }}" target="_blank" class="font-bold underline">/bai-giang</a>.
+                                Chia hai phần: <strong>Pháp học</strong> ({{ $lecturePhapHocCount }}) và <strong>Pháp hành</strong> ({{ $lecturePhapHanhCount }}).
+                            </p>
+                        </div>
+                        <button wire:click="openLectureModal" type="button" class="bg-[#8b5e34] text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-[#6f4a2b] transition-colors shadow-lg shrink-0">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm bài giảng
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button type="button" wire:click="setLectureFilter('all')" @class(['px-4 py-2 rounded-full text-xs font-bold transition-colors', $lectureFilter === 'all' ? 'bg-[#4a2c11] text-white' : 'bg-white/60 text-[#4a2c11]/70 border border-[#8b5e34]/10 hover:bg-white'])>Tất cả</button>
+                        <button type="button" wire:click="setLectureFilter('phap_hoc')" @class(['px-4 py-2 rounded-full text-xs font-bold transition-colors', $lectureFilter === 'phap_hoc' ? 'bg-[#8b5e34] text-white' : 'bg-[#f5ebe0] text-[#6f4a2b] border border-[#dcc8b0] hover:bg-[#faf6f0'])>Pháp học</button>
+                        <button type="button" wire:click="setLectureFilter('phap_hanh')" @class(['px-4 py-2 rounded-full text-xs font-bold transition-colors', $lectureFilter === 'phap_hanh' ? 'bg-[#5a7a5a] text-white' : 'bg-[#e8f5e9] text-[#3d5c3d] border border-[#c8e6c9] hover:bg-[#f4faf4'])>Pháp hành</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left min-w-[720px]">
+                            <thead>
+                                <tr class="text-[#8b5e34]/50 text-xs uppercase tracking-widest border-b border-[#8b5e34]/10">
+                                    <th class="pb-4 pr-4">Tiêu đề</th>
+                                    <th class="pb-4 pr-4">Loại</th>
+                                    <th class="pb-4 pr-4">Audio</th>
+                                    <th class="pb-4 pr-4">Thứ tự</th>
+                                    <th class="pb-4 pr-4">Ngày đăng</th>
+                                    <th class="pb-4 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                @forelse($lectures as $lecture)
+                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-colors" wire:key="dash-lecture-{{ $lecture->id }}">
+                                        <td class="py-4 pr-4 font-bold text-[#4a2c11] max-w-xs">{{ $lecture->title }}</td>
+                                        <td class="py-4 pr-4">
+                                            <span @class([
+                                                'px-3 py-1 rounded-full text-[10px] font-bold uppercase border',
+                                                $lecture->categoryBadgeClass(),
+                                            ])>{{ $lecture->categoryLabel() }}</span>
+                                        </td>
+                                        <td class="py-4 pr-4">
+                                            @if($lecture->resolvedAudioUrl())
+                                                <span class="text-[#5a7a5a] text-xs font-semibold"><i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>Có file</span>
+                                            @else
+                                                <span class="text-amber-600 text-xs font-semibold"><i class="fa-solid fa-clock mr-1" aria-hidden="true"></i>Chưa có</span>
+                                            @endif
+                                        </td>
+                                        <td class="py-4 pr-4 tabular-nums text-gray-500">{{ $lecture->sort_order }}</td>
+                                        <td class="py-4 pr-4 text-gray-500">{{ optional($lecture->published_at)->format('d/m/Y') ?: 'Nháp' }}</td>
+                                        <td class="py-4 text-right space-x-2">
+                                            @if($lecture->resolvedAudioUrl())
+                                                <a href="{{ $lecture->resolvedAudioUrl() }}" target="_blank" class="p-2 text-gray-300 hover:text-[#8b5e34] inline-block" title="Nghe thử"><i class="fa-solid fa-play text-sm" aria-hidden="true"></i></a>
+                                            @endif
+                                            <button type="button" wire:click="openLectureModal({{ $lecture->id }})" class="p-2 text-gray-300 hover:text-[#8b5e34]"><x-icon name="edit-3" class="w-4 h-4" /></button>
+                                            <button type="button" wire:click="deleteLecture({{ $lecture->id }})" wire:confirm="Bạn chắc chắn muốn xóa bài giảng này?" class="p-2 text-gray-300 hover:text-red-500"><x-icon name="trash-2" class="w-4 h-4" /></button>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="py-12 text-center text-[#8b5e34]/60 italic">Chưa có bài giảng. Bấm «Thêm bài giảng» để bắt đầu.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <x-dashboard-pagination :paginator="$lectures" page-name="lecturesPage" />
+                </div>
+            @endif
+
             @if($activeSection === 'tien-ich')
                 <div class="glass p-8 rounded-[2.5rem] shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h2 class="text-xl font-serif font-bold text-[#4a2c11]">Tiện ích trang chủ</h2>
-                        <button type="button" wire:click="openUtilityModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#8b5e34] transition-all shadow-lg w-fit">Thêm tiện ích</button>
+                        <button type="button" wire:click="openUtilityModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#8b5e34] transition-colors shadow-lg w-fit">Thêm tiện ích</button>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
                         @foreach($utilities as $utility)
-                            <div class="bg-white/40 border border-[#8b5e34]/5 p-6 rounded-[2rem] flex flex-col items-center hover:shadow-xl transition-all" wire:key="dash-utility-{{ $utility->id }}">
+                            <div class="bg-white/40 border border-[#8b5e34]/5 p-6 rounded-[2rem] flex flex-col items-center hover:shadow-xl transition-colors" wire:key="dash-utility-{{ $utility->id }}">
                                 <div class="w-14 h-14 mb-4 bg-orange-50 rounded-2xl flex items-center justify-center">
                                     <img src="{{ $utility->icon_url }}" alt="{{ $utility->name }}" class="w-10 h-10 object-contain">
                                 </div>
@@ -333,7 +405,7 @@
                                 @endif
                                 <label class="relative inline-flex items-center cursor-pointer mb-3">
                                     <input wire:change="toggleUtility({{ $utility->id }})" type="checkbox" @checked($utility->is_active) class="sr-only peer">
-                                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-[#8b5e34] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-[#8b5e34] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors"></div>
                                 </label>
                                 <div class="flex gap-1">
                                     <button wire:click="openUtilityModal({{ $utility->id }})" class="p-2 text-gray-400 hover:text-[#8b5e34]"><x-icon name="edit-3" class="w-4 h-4" /></button>
@@ -346,73 +418,6 @@
                 </div>
             @endif
 
-            @if($activeSection === 'truc-nghiem')
-                <div class="glass p-8 rounded-[2.5rem] shadow-sm">
-                    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-8">
-                        <div>
-                            <h2 class="text-xl font-serif font-bold text-[#4a2c11]">Câu hỏi trắc nghiệm</h2>
-                            <p class="text-sm text-[#8b5e34]/80 mt-1">
-                                Quản lý nội dung hiển thị tại
-                                <a href="{{ route('tools.show', 'truc-nghiem-phat-giao') }}" target="_blank" rel="noopener" class="font-semibold underline hover:text-[#4a2c11]">/tien-ich/truc-nghiem-phat-giao</a>.
-                                Chỉ câu <strong>bật hiển thị</strong> mới xuất hiện trên trang công khai.
-                                Hiện có <strong>{{ $quizQuestionActiveCount }}</strong> / {{ $quizQuestionCount }} câu đang bật.
-                            </p>
-                        </div>
-                        <button type="button" wire:click="openQuizQuestionModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#8b5e34] transition-all shadow-lg w-fit shrink-0">+ Thêm câu hỏi</button>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left min-w-[880px]">
-                            <thead>
-                                <tr class="text-[#8b5e34]/50 text-xs uppercase tracking-widest border-b border-[#8b5e34]/10">
-                                    <th class="pb-4 pr-4">#</th>
-                                    <th class="pb-4 pr-4">Chủ đề</th>
-                                    <th class="pb-4 pr-4">Câu hỏi</th>
-                                    <th class="pb-4 pr-4">Đáp án</th>
-                                    <th class="pb-4 pr-4">Thứ tự</th>
-                                    <th class="pb-4 pr-4">Trạng thái</th>
-                                    <th class="pb-4 text-right">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-sm">
-                                @forelse($quizQuestions as $quiz)
-                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-all" wire:key="dash-quiz-{{ $quiz->id }}">
-                                        <td class="py-4 pr-4 tabular-nums text-[#8b5e34] font-bold">{{ $quiz->id }}</td>
-                                        <td class="py-4 pr-4 whitespace-nowrap">
-                                            <span class="inline-flex rounded-full bg-[#f7f2eb] border border-[#e8e0d4] px-2.5 py-1 text-xs font-bold text-[#6b5346]">{{ $quiz->topic }}</span>
-                                        </td>
-                                        <td class="py-4 pr-4 max-w-sm">
-                                            <p class="text-[#4a2c11] line-clamp-2">{{ $quiz->question }}</p>
-                                        </td>
-                                        <td class="py-4 pr-4">
-                                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#8b5e34] text-xs font-bold text-white">{{ $quiz->correct_answer }}</span>
-                                        </td>
-                                        <td class="py-4 pr-4 tabular-nums">{{ $quiz->sort_order }}</td>
-                                        <td class="py-4 pr-4">
-                                            <label class="relative inline-flex items-center cursor-pointer">
-                                                <input wire:change="toggleQuizQuestion({{ $quiz->id }})" type="checkbox" @checked($quiz->is_active) class="sr-only peer">
-                                                <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-[#8b5e34] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
-                                            </label>
-                                        </td>
-                                        <td class="py-4 text-right space-x-1">
-                                            <button type="button" wire:click="openQuizQuestionModal({{ $quiz->id }})" class="p-2 text-gray-400 hover:text-[#8b5e34]" title="Sửa"><x-icon name="edit-3" class="w-4 h-4" /></button>
-                                            <button type="button" wire:click="deleteQuizQuestion({{ $quiz->id }})" wire:confirm="Xóa câu hỏi này?" class="p-2 text-gray-400 hover:text-red-500" title="Xóa"><x-icon name="trash-2" class="w-4 h-4" /></button>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="py-10 text-center text-[#8b5e34]/70">
-                                            Chưa có câu hỏi. Chạy <code class="text-xs bg-black/5 px-2 py-0.5 rounded">php artisan migrate</code> để tạo bảng và nhập 10 câu mẫu,
-                                            hoặc bấm <strong>+ Thêm câu hỏi</strong>.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                    <x-dashboard-pagination :paginator="$quizQuestions" page-name="quizQuestionsPage" />
-                </div>
-            @endif
-
             @if($activeSection === 'loi-nguyen')
                 <div class="glass p-8 rounded-[2.5rem] shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -420,7 +425,7 @@
                             <h2 class="text-xl font-serif font-bold text-[#4a2c11]">Danh sách lời nguyện</h2>
                             <p class="text-sm text-[#8b5e34]/80 mt-1">Chỉ các mục <strong>bật hiển thị</strong> mới xuất hiện trên trang chủ. Icon: sen / ánh sáng / thiền.</p>
                         </div>
-                        <button type="button" wire:click="openDailyWishModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#8b5e34] transition-all shadow-lg w-fit">+ Thêm lời nguyện</button>
+                        <button type="button" wire:click="openDailyWishModal" class="bg-[#4a2c11] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#8b5e34] transition-colors shadow-lg w-fit">+ Thêm lời nguyện</button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left min-w-[640px]">
@@ -435,7 +440,7 @@
                             </thead>
                             <tbody class="text-sm">
                                 @forelse($dailyWishes as $wish)
-                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-all" wire:key="dash-wish-{{ $wish->id }}">
+                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-colors" wire:key="dash-wish-{{ $wish->id }}">
                                         <td class="py-4 pr-4 max-w-md">
                                             <p class="text-[#4a2c11] line-clamp-3 whitespace-pre-line">{{ $wish->text }}</p>
                                         </td>
@@ -444,7 +449,7 @@
                                         <td class="py-4 pr-4">
                                             <label class="relative inline-flex items-center cursor-pointer">
                                                 <input wire:change="toggleDailyWish({{ $wish->id }})" type="checkbox" @checked($wish->is_active) class="sr-only peer">
-                                                <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-[#8b5e34] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                                <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-[#8b5e34] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors"></div>
                                             </label>
                                         </td>
                                         <td class="py-4 text-right space-x-1">
@@ -500,7 +505,7 @@
                             </thead>
                             <tbody class="text-sm">
                                 @forelse($practiceProfiles as $practiceProfile)
-                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-all" wire:key="dash-profile-{{ $practiceProfile->id }}">
+                                    <tr class="border-b border-[#8b5e34]/5 hover:bg-[#8b5e34]/5 transition-colors" wire:key="dash-profile-{{ $practiceProfile->id }}">
                                         <td class="py-4 font-bold text-[#4a2c11] pr-4">{{ $practiceProfile->dharma_name }}</td>
                                         <td class="py-4 pr-4 font-mono text-xs text-[#8b5e34]/80" title="{{ $practiceProfile->session_key }}">
                                             {{ \Illuminate\Support\Str::limit($practiceProfile->session_key, 14, '…') }}
@@ -658,7 +663,7 @@
                                     ], true));
                                 @endphp
                                 <li
-                                    class="group flex gap-3 rounded-2xl border border-[#e8e0d4] bg-white p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-[#c9a77c]/40 transition-all"
+                                    class="group flex gap-3 rounded-2xl border border-[#e8e0d4] bg-white p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-[#c9a77c]/40 transition-colors"
                                     wire:key="practice-activity-{{ $activity->id }}"
                                 >
                                     <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-l-4 {{ $accent }}">
@@ -712,7 +717,7 @@
                         <h2 class="text-2xl font-serif font-bold">{{ $editingScriptureId ? 'Cập nhật Kinh Văn' : 'Thêm Kinh Văn Mới' }}</h2>
                         <p class="text-[10px] text-[#8b5e34]/60 font-bold uppercase tracking-wider">Nhập liệu thủ công hoặc tải lên tệp tin</p>
                     </div>
-                    <button wire:click="closeScriptureModal" class="p-2 hover:bg-[#8b5e34]/10 rounded-full transition-all" aria-label="Đóng modal">
+                    <button wire:click="closeScriptureModal" class="p-2 hover:bg-[#8b5e34]/10 rounded-full transition-colors" aria-label="Đóng modal">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
                         </svg>
@@ -746,10 +751,10 @@
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] px-1">Tải lên tệp nội dung (Tùy chọn)</label>
-                        <label class="relative group border-2 border-dashed border-[#8b5e34]/20 rounded-3xl p-6 transition-all hover:border-[#8b5e34]/40 hover:bg-[#8b5e34]/5 flex flex-col items-center justify-center cursor-pointer">
+                        <label class="relative group border-2 border-dashed border-[#8b5e34]/20 rounded-3xl p-6 transition-colors hover:border-[#8b5e34]/40 hover:bg-[#8b5e34]/5 flex flex-col items-center justify-center cursor-pointer">
                             <input wire:model.defer="scriptureContentFile" type="file" accept=".txt,.doc,.docx,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             <div class="flex flex-col items-center text-center space-y-2">
-                                <div class="w-12 h-12 rounded-2xl bg-[#8b5e34]/10 flex items-center justify-center text-[#8b5e34] group-hover:scale-110 transition-transform">
+                                <div class="w-12 h-12 rounded-2xl bg-[#8b5e34]/10 flex items-center justify-center text-[#8b5e34]">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
@@ -774,7 +779,7 @@
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Ảnh bìa</label>
-                        <label class="w-full border-2 border-dashed border-[#8b5e34]/20 rounded-2xl px-5 py-6 bg-white/50 hover:bg-white/70 transition-all flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden">
+                        <label class="w-full border-2 border-dashed border-[#8b5e34]/20 rounded-2xl px-5 py-6 bg-white/50 hover:bg-white/70 transition-colors flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden">
                             <input wire:model.defer="scriptureImageFile" type="file" accept="image/*" class="hidden" onchange="previewLocalImage(event, 'scripture-image-preview', 'scripture-image-placeholder', 'scriptureImagePreview')">
                             <img id="scripture-image-preview"
                                  src="{{ $scriptureImagePreview ?: (!empty($scriptureForm['image_url']) ? $scriptureForm['image_url'] : '') }}"
@@ -806,8 +811,8 @@
                     @error('scriptureImageFile') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                     @error('scriptureContentFile') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                     <div class="flex gap-3 pt-2">
-                        <button type="button" wire:click="closeScriptureModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-all text-sm">Hủy bỏ</button>
-                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-all text-sm">Lưu Kinh Văn</button>
+                        <button type="button" wire:click="closeScriptureModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-colors text-sm">Hủy bỏ</button>
+                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-colors text-sm">Lưu Kinh Văn</button>
                     </div>
                 </form>
             </div>
@@ -835,7 +840,7 @@
                         <textarea wire:model="categoryForm.description" rows="3" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none resize-none" placeholder="Mô tả ngắn về loại kinh này..."></textarea>
                     </div>
                     @error('categoryForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    <button type="submit" class="w-full py-3 mt-4 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-all">Tạo danh mục</button>
+                    <button type="submit" class="w-full py-3 mt-4 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-colors">Tạo danh mục</button>
                 </form>
             </div>
         </div>
@@ -926,7 +931,89 @@
                         </div>
                         @error('recipeForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                         @error('recipeImageFile') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        <button type="submit" class="w-full py-4 rounded-full font-bold bg-[#5a7a5a] text-white hover:bg-[#4a6b4a] shadow-xl transition-all">Lưu món chay</button>
+                        <button type="submit" class="w-full py-4 rounded-full font-bold bg-[#5a7a5a] text-white hover:bg-[#4a6b4a] shadow-xl transition-colors">Lưu món chay</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if($showLectureModal)
+        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
+            <div class="glass w-full max-w-4xl rounded-[2.5rem] p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-serif font-bold">{{ $editingLectureId ? 'Cập nhật bài giảng' : 'Thêm bài giảng mới' }}</h2>
+                    <button type="button" wire:click="closeLectureModal" class="p-2 hover:bg-[#8b5e34]/10 rounded-full" aria-label="Đóng modal">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                        </svg>
+                    </button>
+                </div>
+                <form wire:submit="saveLecture" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="md:col-span-2 space-y-5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Tiêu đề bài giảng</label>
+                            <input wire:model.live="lectureForm.title" type="text" class="w-full px-5 py-4 rounded-2xl border border-[#8b5e34]/15 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none font-bold text-lg" placeholder="Ví dụ: Bài 1: Sự thật về Khổ...">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Phân loại</label>
+                                <select wire:model="lectureForm.category" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none font-bold">
+                                    <option value="phap_hoc">Pháp học (kiến thức)</option>
+                                    <option value="phap_hanh">Pháp hành (thực hành)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Người giảng</label>
+                                <input wire:model="lectureForm.speaker" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none" placeholder="Thiền sư Nguyên Tuệ">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Slug (tùy chọn)</label>
+                            <input wire:model="lectureForm.slug" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 font-mono text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Mô tả ngắn</label>
+                            <textarea wire:model="lectureForm.excerpt" rows="2" class="w-full px-5 py-4 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Nội dung / transcript (SEO)</label>
+                            <textarea wire:model="lectureForm.transcript" rows="6" class="w-full px-5 py-4 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none resize-none text-sm" placeholder="Tóm tắt hoặc transcript bài giảng..."></textarea>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-[#8b5e34]/5 rounded-[2rem] border border-[#8b5e34]/15">
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-4">File MP3</label>
+                            <label class="w-full min-h-[8rem] border-2 border-dashed border-[#8b5e34]/25 rounded-2xl flex flex-col items-center justify-center gap-3 hover:bg-white/50 cursor-pointer p-4 text-center">
+                                <input wire:model="lectureAudioFile" type="file" accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav" class="hidden">
+                                <i class="fa-solid fa-file-audio text-3xl text-[#8b5e34]/50" aria-hidden="true"></i>
+                                <span class="text-[10px] font-bold text-[#8b5e34]/70">Chọn file MP3 (tối đa 100MB)</span>
+                                @if($lectureAudioFile)
+                                    <span class="text-xs text-[#5a7a5a] font-semibold">{{ $lectureAudioFile->getClientOriginalName() }}</span>
+                                @endif
+                            </label>
+                            <input wire:model="lectureForm.audio_path" type="text" class="w-full mt-4 px-4 py-2 rounded-xl border border-[#8b5e34]/15 bg-white/80 text-sm" placeholder="Hoặc dán URL: /storage/lectures/...">
+                            @if(!empty($lectureForm['audio_path']))
+                                <p class="text-[10px] text-[#8a7d72] mt-2 break-all">Hiện tại: {{ $lectureForm['audio_path'] }}</p>
+                            @endif
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2">Thời lượng (giây)</label>
+                            <input wire:model="lectureForm.duration_seconds" type="number" min="1" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none" placeholder="VD: 3600">
+                            <p class="text-[10px] text-[#8a7d72] mt-1">Tùy chọn — hiển thị trên trang nghe.</p>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2">Ngày đăng</label>
+                            <input wire:model="lectureForm.published_at" type="datetime-local" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none">
+                            <p class="text-[10px] text-[#8a7d72] mt-1">Để trống = nháp (không hiện công khai).</p>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2">Thứ tự trong cột</label>
+                            <input wire:model="lectureForm.sort_order" type="number" min="0" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/15 bg-white/50 outline-none">
+                        </div>
+                        @error('lectureForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('lectureAudioFile') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                        <button type="submit" class="w-full py-4 rounded-full font-bold bg-[#8b5e34] text-white hover:bg-[#6f4a2b] shadow-xl transition-colors">Lưu bài giảng</button>
                     </div>
                 </form>
             </div>
@@ -962,7 +1049,7 @@
                     <div class="space-y-6">
                         <div class="p-6 bg-[#8b5e34]/5 rounded-[2rem] border border-[#8b5e34]/10">
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-4">Ảnh bìa</label>
-                            <label class="w-full h-40 border-2 border-dashed border-[#8b5e34]/20 rounded-2xl flex flex-col items-center justify-center gap-3 hover:bg-white/50 cursor-pointer transition-all overflow-hidden">
+                            <label class="w-full h-40 border-2 border-dashed border-[#8b5e34]/20 rounded-2xl flex flex-col items-center justify-center gap-3 hover:bg-white/50 cursor-pointer transition-colors overflow-hidden">
                                 <input wire:model.defer="postImageFile" type="file" accept="image/*" class="hidden" onchange="previewLocalImage(event, 'post-image-preview', 'post-image-placeholder', 'postImagePreview')">
                                 <img id="post-image-preview"
                                      src="{{ $postImagePreview ?: (!empty($postForm['image_url']) ? $postForm['image_url'] : '') }}"
@@ -999,7 +1086,7 @@
                         </div>
                         @error('postForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                         @error('postImageFile') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                        <button type="submit" class="w-full py-4 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-xl shadow-[#4a2c11]/20 transition-all">Xuất bản bài viết</button>
+                        <button type="submit" class="w-full py-4 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-xl shadow-[#4a2c11]/20 transition-colors">Xuất bản bài viết</button>
                     </div>
                 </form>
             </div>
@@ -1042,88 +1129,8 @@
                     </label>
                     @error('dailyWishForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                     <div class="flex gap-3 pt-2">
-                        <button type="button" wire:click="closeDailyWishModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-all text-sm">Hủy</button>
-                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-all text-sm">Lưu</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endif
-
-    @if($showQuizQuestionModal)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
-            <div class="glass w-full max-w-2xl rounded-[2.5rem] p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-serif font-bold">{{ $editingQuizQuestionId ? 'Cập nhật câu hỏi' : 'Câu hỏi mới' }}</h2>
-                    <button type="button" wire:click="closeQuizQuestionModal" class="p-2 hover:bg-[#8b5e34]/10 rounded-full" aria-label="Đóng modal">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
-                        </svg>
-                    </button>
-                </div>
-                <form wire:submit="saveQuizQuestion" class="space-y-5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Chủ đề</label>
-                            <input wire:model="quizQuestionForm.topic" type="text" list="quiz-topic-suggestions" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none" placeholder="VD: Tứ Diệu Đế">
-                            <datalist id="quiz-topic-suggestions">
-                                <option value="Tứ Diệu Đế">
-                                <option value="Bát Chánh Đạo">
-                                <option value="Nhân quả">
-                                <option value="Luân hồi">
-                                <option value="Ngũ giới">
-                                <option value="Lòng từ bi">
-                                <option value="Chánh niệm">
-                            </datalist>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Thứ tự hiển thị</label>
-                            <input wire:model="quizQuestionForm.sort_order" type="number" min="0" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 outline-none">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Câu hỏi</label>
-                        <textarea wire:model="quizQuestionForm.question" rows="3" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none resize-y text-sm"></textarea>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Đáp án A</label>
-                            <input wire:model="quizQuestionForm.option_a" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Đáp án B</label>
-                            <input wire:model="quizQuestionForm.option_b" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Đáp án C</label>
-                            <input wire:model="quizQuestionForm.option_c" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Đáp án D</label>
-                            <input wire:model="quizQuestionForm.option_d" type="text" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none text-sm">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Đáp án đúng</label>
-                        <select wire:model="quizQuestionForm.correct_answer" class="w-full sm:w-48 px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 outline-none">
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="C">C</option>
-                            <option value="D">D</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-[#8b5e34] mb-2 px-1">Giải thích ngắn</label>
-                        <textarea wire:model="quizQuestionForm.explanation" rows="3" class="w-full px-5 py-3 rounded-2xl border border-[#8b5e34]/10 bg-white/50 focus:ring-2 focus:ring-[#8b5e34]/20 outline-none resize-y text-sm"></textarea>
-                    </div>
-                    <label class="inline-flex items-center gap-3 cursor-pointer">
-                        <input wire:model="quizQuestionForm.is_active" type="checkbox" class="rounded border-[#8b5e34]/30 text-[#8b5e34] focus:ring-[#8b5e34]">
-                        <span class="text-sm font-semibold text-[#4a2c11]">Hiển thị trên trang trắc nghiệm</span>
-                    </label>
-                    @error('quizQuestionForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
-                    <div class="flex gap-3 pt-2">
-                        <button type="button" wire:click="closeQuizQuestionModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-all text-sm">Hủy</button>
-                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-all text-sm">Lưu</button>
+                        <button type="button" wire:click="closeDailyWishModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-colors text-sm">Hủy</button>
+                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-colors text-sm">Lưu</button>
                     </div>
                 </form>
             </div>
@@ -1169,8 +1176,8 @@
                     </div>
                     @error('utilityForm.*') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                     <div class="flex gap-3 pt-2">
-                        <button type="button" wire:click="closeUtilityModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-all text-sm">Hủy</button>
-                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-all text-sm">Lưu</button>
+                        <button type="button" wire:click="closeUtilityModal" class="flex-1 py-3 rounded-full font-bold border border-[#8b5e34]/20 hover:bg-white transition-colors text-sm">Hủy</button>
+                        <button type="submit" class="flex-1 py-3 rounded-full font-bold bg-[#4a2c11] text-white hover:bg-[#8b5e34] shadow-lg transition-colors text-sm">Lưu</button>
                     </div>
                 </form>
             </div>

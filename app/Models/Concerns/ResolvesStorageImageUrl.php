@@ -21,12 +21,19 @@ trait ResolvesStorageImageUrl
         $publicPath = public_path('storage/'.$relativePath);
         $storagePath = storage_path('app/public/'.$relativePath);
 
-        if (! file_exists($publicPath) && file_exists($storagePath)) {
-            $targetDirectory = dirname($publicPath);
-            if (! is_dir($targetDirectory)) {
-                mkdir($targetDirectory, 0755, true);
+        // Cache trong static để tránh gọi file_exists lặp lại trong cùng request
+        static $checked = [];
+
+        $cacheKey = $publicPath;
+        if (! isset($checked[$cacheKey])) {
+            if (! file_exists($publicPath) && file_exists($storagePath)) {
+                $targetDirectory = dirname($publicPath);
+                if (! is_dir($targetDirectory)) {
+                    @mkdir($targetDirectory, 0755, true);
+                }
+                @copy($storagePath, $publicPath);
             }
-            copy($storagePath, $publicPath);
+            $checked[$cacheKey] = true;
         }
 
         return url('/storage/'.$relativePath);

@@ -4,10 +4,10 @@
     $img = $recipe->resolvedImageUrl();
 @endphp
 
-<a href="{{ route('recipes.show', $recipe) }}" {{ $attributes->merge(['class' => 'group flex flex-col rounded-3xl border border-[#e8e0d4] bg-white/80 overflow-hidden shadow-sm hover:shadow-lg hover:border-[#c9a77c]/50 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/40']) }}>
+<a href="{{ route('recipes.show', $recipe) }}" {{ $attributes->merge(['class' => 'group flex flex-col rounded-3xl border border-[#e8e0d4] bg-white/80 overflow-hidden shadow-sm hover:shadow-lg hover:border-[#c9a77c]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/40']) }}>
     <div class="aspect-[4/3] bg-gradient-to-br from-[#f0ebe3] to-[#e8f0e8] overflow-hidden relative">
         @if(filled($img))
-            <img src="{{ $img }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+            <img src="{{ $img }}" alt="" class="w-full h-full object-cover will-change-transform" loading="lazy" decoding="async">
         @else
             <div class="w-full h-full flex items-center justify-center text-[#8b5e34]/30">
                 <i class="fa-solid fa-leaf text-5xl" aria-hidden="true"></i>

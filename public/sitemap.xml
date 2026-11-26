@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>http://admin.local/sitemaps/main.xml</loc>
+    <lastmod>2026-05-26T00:55:04Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>http://admin.local/sitemaps/kinh.xml</loc>
+    <lastmod>2026-05-21T01:01:12Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>http://admin.local/sitemaps/blog.xml</loc>
+    <lastmod>2026-05-23T22:57:34Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>http://admin.local/sitemaps/mon-an.xml</loc>
+    <lastmod>2026-05-26T00:55:04Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>http://admin.local/sitemaps/tools.xml</loc>
+  </sitemap>
+</sitemapindex>

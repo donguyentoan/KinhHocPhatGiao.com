@@ -87,6 +87,8 @@ return [
         'tools_doc_kinh' => '0.9',
         'scriptures' => '0.8',
         'posts' => '0.7',
+        'recipes' => '0.7',
+        'lectures' => '0.75',
     ],
 
     'changefreq' => [
@@ -95,6 +97,8 @@ return [
         'tools_doc_kinh' => 'weekly',
         'scriptures' => 'monthly',
         'posts' => 'weekly',
+        'recipes' => 'weekly',
+        'lectures' => 'monthly',
     ],
 
 ];

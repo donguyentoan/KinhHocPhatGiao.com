@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\DharmaLecture;
 use App\Models\Post;
 use App\Models\Scripture;
 use App\Models\ScriptureCategory;
@@ -31,13 +32,20 @@ class AppServiceProvider extends ServiceProvider
         Post::deleted($forgetSitemap);
         VegetarianRecipe::saved($forgetSitemap);
         VegetarianRecipe::deleted($forgetSitemap);
+        DharmaLecture::saved($forgetSitemap);
+        DharmaLecture::deleted($forgetSitemap);
         Scripture::saved($forgetSitemap);
         Scripture::deleted($forgetSitemap);
 
         View::composer('components.site-footer', function ($view): void {
             $view->with(
                 'footerCategories',
-                ScriptureCategory::query()->withCount('scriptures')->orderBy('id')->get()
+                // Gộp danh mục trùng tên, giữ bản có nhiều bài nhất
+                ScriptureCategory::query()->withCount('scriptures')->get()
+                    ->sortByDesc('scriptures_count')
+                    ->unique('name')
+                    ->sortBy('id')
+                    ->values()
             );
         });
     }

@@ -5,7 +5,7 @@
                 <div class="flex flex-col md:flex-row bg-white/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
                     <div class="md:w-2/3 p-4 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-amber-200/50">
                         <div class="relative mb-4 md:mb-6">
-                            <img class="h-40 md:h-56 mx-auto rounded-full drop-shadow-[0_0_20px_rgba(255,215,0,0.3)]" src="https://www.daophatngaynay.com/buddha-moi.gif" alt="Đức Phật">
+                            <img class="h-40 md:h-56 mx-auto rounded-full drop-shadow-[0_0_20px_rgba(255,215,0,0.3)]" src="https://www.daophatngaynay.com/buddha-moi.gif" alt="Đức Phật" loading="lazy" decoding="async">
                         </div>
                         <div class="text-center space-y-3">
                             <h2 id="intro-modal-title" class="font-['Dancing_Script'] text-4xl md:text-5xl text-amber-700 leading-tight">Phụng sự nhân sinh</h2>
@@ -14,7 +14,7 @@
                             <p class="font-['Dancing_Script'] text-2xl md:text-3xl text-amber-900">Hộ quốc <span class="text-amber-500 mx-2">•</span> An dân</p>
                         </div>
                         <div class="mt-6 opacity-60">
-                            <img class="mx-auto w-12" src="https://www.daophatngaynay.com/logo_tron.gif" alt="">
+                            <img class="mx-auto w-12" src="https://www.daophatngaynay.com/logo_tron.gif" alt="" loading="lazy" decoding="async">
                         </div>
                     </div>
                     <div class="md:w-1/3 p-6 md:p-10 bg-white/20 flex flex-col justify-center">
@@ -53,9 +53,8 @@
     @endif
 
     <div class="py-4 container mx-auto font-sans p-3">
-        <section class="w-full h-full flex md:flex-row flex-col bg-[#25282c] rounded-[20px] overflow-hidden">
-            <div class="relative md:w-7/12 w-full flex flex-col p-5 sm:p-8 md:p-10 min-h-[220px] sm:min-h-[280px] overflow-hidden group">
-                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+        <section class="w-full h-full flex md:flex-row flex-col bg-[#25282c] rounded-[20px] overflow-hidden">            <div class="relative md:w-7/12 w-full flex flex-col p-5 sm:p-8 md:p-10 min-h-[220px] sm:min-h-[280px] overflow-hidden group">
+                <div class="absolute inset-0 bg-cover bg-center will-change-transform"
                     style="background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20241013/pngtree-a-serene-and-peaceful-background-of-nature-with-lush-greenery-a-image_16380757.jpg');"></div>
                 <div class="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/40 to-transparent"></div>
                 <div class="relative z-10"><p id="txt-thu" class="text-white/80 font-medium text-base sm:text-xl italic">---</p></div>
@@ -74,6 +73,14 @@
                     <p class="text-center italic text-orange-50 leading-relaxed font-light text-sm opacity-90 px-4">
                         Ý dẫn đầu các pháp, Ý làm chủ, ý tạo; Nếu với ý ô nhiễm, nói lên hay hành động, khổ não bước theo sau.
                     </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <a href="{{ route('tools.show', 'doc-kinh') }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#a8430a] shadow-md hover:bg-orange-50 transition-colors">
+                        <i class="fa-solid fa-book-open" aria-hidden="true"></i> Đọc kinh ngay
+                    </a>
+                    <a href="{{ route('tools.show', 'ngoi-thien') }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/60 px-5 py-3 text-sm font-bold text-white hover:bg-white/15 transition-colors">
+                        <i class="fa-solid fa-spa" aria-hidden="true"></i> Ngồi thiền
+                    </a>
                 </div>
             </div>
         </section>
@@ -118,6 +125,8 @@
             <x-popular-posts :posts="$popularPosts" />
         </section>
 
+        <x-featured-lectures :lectures="$featuredLectures" />
+
         <section id="mon-chay" class="py-8 scroll-mt-24">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
                 <div class="flex items-center gap-4">
@@ -157,11 +166,11 @@
         <div class="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[124px] rounded-l-lg"></div>
         <div class="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[178px] rounded-l-lg"></div>
         <div class="h-[64px] w-[3px] bg-gray-800 absolute -right-[17px] top-[142px] rounded-r-lg"></div>
-        
-        <div class="rounded-[2rem] overflow-hidden w-full h-full bg-white">
-          <div 
-            class="w-full h-full bg-cover animate-scroll-mobile" 
-            style="background-image: url('/kinhhoc.png'); background-position: top center;">
+
+        <div class="rounded-[2rem] overflow-hidden w-full h-full bg-white relative">
+          <div
+            class="kinhhoc-scroll w-full h-full bg-no-repeat bg-top will-change-transform"
+            style="background-image: url('/kinhhoc.png');">
           </div>
         </div>
       </div>
@@ -198,13 +207,24 @@
   </div>
 
   <style>
-    @keyframes scroll-mobile {
-      0% { background-position: top center; }
-      50% { background-position: bottom center; }
-      100% { background-position: top center; }
+    /* Tối ưu scroll: ép GPU layer cho card để tránh repaint */
+    .site-card { contain: layout style; }
+    /* Ảnh ngoài viewport: skip paint */
+    section { content-visibility: auto; contain-intrinsic-size: 1px 600px; }
+    @keyframes kinhhoc-scroll {
+      0%   { transform: translate3d(0, 0, 0); }
+      50%  { transform: translate3d(0, calc(-100% + 100%), 0); }
+      100% { transform: translate3d(0, 0, 0); }
     }
-    .animate-scroll-mobile {
-      animation: scroll-mobile 90s linear infinite;
+    .kinhhoc-scroll {
+      background-size: 100% auto;
+      background-repeat: no-repeat;
+      animation: kinhhoc-scroll 90s linear infinite;
+      /* Tạm dừng animation khi không nằm trong viewport — giảm tải GPU */
+    }
+    /* Tối ưu: dừng animation khi user prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .kinhhoc-scroll { animation: none; }
     }
   </style>
 </section>

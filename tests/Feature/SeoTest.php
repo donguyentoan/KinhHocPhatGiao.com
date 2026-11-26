@@ -65,6 +65,7 @@ class SeoTest extends TestCase
         $this->assertStringContainsString('<sitemapindex', $xml);
         $this->assertStringContainsString('<loc>'.route('seo.sitemap.section', ['type' => 'main']).'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.route('seo.sitemap.section', ['type' => 'kinh']).'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.route('seo.sitemap.section', ['type' => 'mon-an']).'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.route('seo.sitemap.section', ['type' => 'tools']).'</loc>', $xml);
     }
 
@@ -80,6 +81,13 @@ class SeoTest extends TestCase
         $kinhResponse->assertOk();
         $kinhXml = $kinhResponse->getContent();
         $this->assertStringContainsString('<loc>'.route('tools.show', 'doc-kinh').'</loc>', $kinhXml);
+
+        $monAnResponse = $this->get('/sitemaps/mon-an.xml');
+        $monAnResponse->assertOk();
+        $monAnXml = $monAnResponse->getContent();
+        $this->assertStringContainsString('<urlset', $monAnXml);
+        $this->assertStringContainsString('<loc>'.route('recipes.index').'</loc>', $monAnXml);
+        $this->assertStringNotContainsString('<loc>'.route('home').'</loc>', $monAnXml);
 
         $toolsResponse = $this->get('/sitemaps/tools.xml');
         $toolsResponse->assertOk();
@@ -158,10 +166,16 @@ class SeoTest extends TestCase
         $indexXml = $builder->toIndexXml();
         $this->assertStringContainsString('<sitemapindex', $indexXml);
         $this->assertStringContainsString(route('seo.sitemap.section', ['type' => 'kinh']), $indexXml);
+        $this->assertStringContainsString(route('seo.sitemap.section', ['type' => 'mon-an']), $indexXml);
 
         $kinhXml = $builder->toSectionXml('kinh');
         $this->assertStringContainsString('<!-- Kinh Phật -->', $kinhXml);
         $this->assertStringContainsString(route('tools.show', 'doc-kinh'), $kinhXml);
+
+        $monAnXml = $builder->toSectionXml('mon-an');
+        $this->assertStringContainsString('<!-- Món chay -->', $monAnXml);
+        $this->assertStringContainsString(route('recipes.index'), $monAnXml);
+        $this->assertStringNotContainsString(route('tools.show', 'doc-kinh'), $monAnXml);
     }
 
     /**

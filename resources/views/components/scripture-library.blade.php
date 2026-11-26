@@ -52,7 +52,7 @@
     ];
 @endphp
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 sm:gap-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
     @foreach($categories as $index => $category)
         @php
             $theme = $categoryThemes[$category->name] ?? $fallbackThemes[$index % count($fallbackThemes)];
@@ -63,20 +63,17 @@
 
         <a
             href="{{ $href }}"
-            class="scripture-library-card group relative flex flex-col rounded-[1.35rem] border border-[#e8e0d4]/90 bg-gradient-to-b from-white via-white to-[#faf6f0] p-5 sm:p-6 shadow-[0_4px_24px_-8px_rgba(74,44,17,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-12px_rgba(74,44,17,0.18)] hover:border-[#c9a77c]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/35 no-underline text-inherit min-h-[11.5rem]"
-            style="--card-accent: {{ $theme['accent'] }}"
+            class="scripture-library-card site-card group relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-[#e8e0d4] p-5 sm:p-6 min-h-[10.5rem] shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e34]/35 no-underline text-inherit"
+            style="--card-accent: {{ $theme['accent'] }}; background: linear-gradient(135deg, #ffffff 50%, color-mix(in srgb, {{ $theme['accent'] }} 12%, #ffffff) 100%)"
         >
-            <span
-                class="absolute inset-x-0 top-0 h-1 rounded-t-[1.35rem] opacity-80 transition-opacity group-hover:opacity-100"
-                style="background: linear-gradient(90deg, transparent, var(--card-accent), transparent)"
-                aria-hidden="true"
-            ></span>
+            {{-- Vạch màu theo chủ đề ở đầu thẻ --}}
+            <span class="absolute inset-x-0 top-0 h-1" style="background: var(--card-accent)" aria-hidden="true"></span>
 
-            <div class="flex items-start justify-between gap-3 mb-5">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#e8e0d4]/80 bg-gradient-to-br {{ $theme['iconGradient'] }} shadow-inner transition-transform duration-300 group-hover:scale-105">
-                    <i class="{{ $theme['icon'] }} text-2xl" style="color: var(--card-accent)" aria-hidden="true"></i>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#e8e0d4]/80 bg-gradient-to-br {{ $theme['iconGradient'] }} will-change-transform">
+                    <i class="{{ $theme['icon'] }} text-xl" style="color: var(--card-accent)" aria-hidden="true"></i>
                 </div>
-                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums {{ $theme['accentSoft'] }}">
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tabular-nums {{ $theme['accentSoft'] }}">
                     @if($count > 0)
                         {{ $count }} {{ $theme['label'] }}
                     @else
@@ -85,23 +82,18 @@
                 </span>
             </div>
 
-            <h4 class="font-serif text-lg sm:text-xl font-bold text-[#1a1512] leading-snug mb-2 group-hover:text-[#4a2c11] transition-colors">
-                {{ $category->name }}
-            </h4>
-
-            @if(filled($category->description))
-                <p class="text-sm text-[#6b5346]/85 leading-relaxed line-clamp-2 flex-1 mb-4">
-                    {{ $category->description }}
+            <div class="min-w-0 flex-1">
+                <h4 class="font-serif text-lg sm:text-xl font-bold leading-snug text-[#1a1512] group-hover:text-[#4a2c11] transition-colors">
+                    {{ $category->name }}
+                </h4>
+                <p class="mt-1 line-clamp-2 text-sm leading-relaxed {{ filled($category->description) ? 'text-[#6b5346]/85' : 'text-[#9a8b7d] italic' }}">
+                    {{ filled($category->description) ? $category->description : 'Khám phá bộ sưu tập kinh điển' }}
                 </p>
-            @else
-                <p class="text-sm text-[#9a8b7d]/90 leading-relaxed flex-1 mb-4 italic">
-                    Khám phá bộ sưu tập kinh điển
-                </p>
-            @endif
+            </div>
 
-            <span class="mt-auto inline-flex items-center gap-2 text-sm font-semibold transition-colors" style="color: var(--card-accent)">
+            <span class="inline-flex items-center gap-2 text-sm font-semibold" style="color: var(--card-accent)">
                 <span>{{ $count > 0 ? 'Xem danh sách' : 'Mở thư mục' }}</span>
-                <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true"></i>
+                <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true"></i>
             </span>
         </a>
     @endforeach

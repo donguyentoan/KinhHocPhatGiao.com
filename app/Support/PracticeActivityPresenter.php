@@ -13,7 +13,6 @@ final class PracticeActivityPresenter
     private const TYPE_LABELS = [
         'scripture_read' => 'Đọc kinh',
         'meditation_session' => 'Ngồi thiền',
-        'quiz_attempt' => 'Trắc nghiệm',
         'tool_usage' => 'Tiện ích',
         'post_view' => 'Bài viết',
         'recipe_view' => 'Món chay',
@@ -30,14 +29,12 @@ final class PracticeActivityPresenter
         'lien-he-ho-tro' => 'Liên hệ hỗ trợ',
         'doc-kinh' => 'Danh sách đọc kinh',
         'hai-loc-phap-cu' => 'Cây Bồ Đề Pháp Cú',
-        'truc-nghiem-phat-giao' => 'Trắc nghiệm Phật giáo',
     ];
 
     /** @var array<string, string> */
     private const BADGE_CLASSES = [
         'scripture_read' => 'bg-amber-100 text-amber-900',
         'meditation_session' => 'bg-emerald-100 text-emerald-900',
-        'quiz_attempt' => 'bg-sky-100 text-sky-900',
         'tool_usage' => 'bg-violet-100 text-violet-900',
         'post_view' => 'bg-rose-100 text-rose-900',
         'recipe_view' => 'bg-lime-100 text-lime-900',
@@ -59,7 +56,6 @@ final class PracticeActivityPresenter
         return match ($type) {
             'scripture_read' => 'fa-book-open',
             'meditation_session' => 'fa-spa',
-            'quiz_attempt' => 'fa-circle-question',
             'tool_usage' => 'fa-puzzle-piece',
             'post_view' => 'fa-newspaper',
             'recipe_view' => 'fa-bowl-food',
@@ -74,7 +70,6 @@ final class PracticeActivityPresenter
         return match ($type) {
             'scripture_read' => 'border-amber-400 bg-amber-50 text-amber-800',
             'meditation_session' => 'border-emerald-400 bg-emerald-50 text-emerald-800',
-            'quiz_attempt' => 'border-sky-400 bg-sky-50 text-sky-800',
             'tool_usage' => 'border-violet-400 bg-violet-50 text-violet-800',
             'post_view' => 'border-rose-400 bg-rose-50 text-rose-800',
             'recipe_view' => 'border-lime-500 bg-lime-50 text-lime-800',
@@ -104,7 +99,6 @@ final class PracticeActivityPresenter
                 'Tiện ích đã mở',
                 'Bài viết đã xem',
                 'Món chay đã xem',
-                'Bài làm',
                 'Pháp danh',
             ], true)) {
                 return $row['value'];
@@ -137,7 +131,6 @@ final class PracticeActivityPresenter
         return match ($activity->activity_type) {
             'scripture_read' => self::scriptureRows($activity, $meta, $scriptureTitles, $scriptureCategories),
             'meditation_session' => self::meditationRows($meta),
-            'quiz_attempt' => self::quizRows($meta),
             'tool_usage' => self::toolRows($meta),
             'post_view' => self::postRows($activity, $meta, $postTitles),
             'recipe_view' => self::recipeRows($activity, $meta, $recipeTitles),
@@ -206,20 +199,6 @@ final class PracticeActivityPresenter
         }
 
         return $rows;
-    }
-
-    /** @return list<array{label: string, value: string}> */
-    private static function quizRows(array $meta): array
-    {
-        $correct = (int) ($meta['correct_count'] ?? 0);
-        $total = max(1, (int) ($meta['total_questions'] ?? 1));
-        $percent = (int) ($meta['score_percent'] ?? round(($correct / $total) * 100));
-
-        return [
-            self::row('Bài làm', 'Trắc nghiệm Phật giáo'),
-            self::row('Số câu đúng', $correct.' / '.$total.' câu'),
-            self::row('Tỷ lệ đạt', $percent.'%'),
-        ];
     }
 
     /** @return list<array{label: string, value: string}> */

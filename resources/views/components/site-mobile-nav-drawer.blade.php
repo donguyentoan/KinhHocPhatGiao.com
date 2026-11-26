@@ -14,7 +14,6 @@
         ['slug' => 'may-niem-phat', 'label' => 'Máy niệm Phật', 'icon' => 'fa-volume-high'],
         ['slug' => 'doc-kinh', 'label' => 'Đọc kinh', 'icon' => 'fa-book-open'],
         ['slug' => 'hai-loc-phap-cu', 'label' => 'Pháp Cú', 'icon' => 'fa-tree'],
-        ['slug' => 'truc-nghiem-phat-giao', 'label' => 'Trắc nghiệm', 'icon' => 'fa-circle-question'],
         ['slug' => 'ngoi-thien', 'label' => 'Ngồi thiền', 'icon' => 'fa-spa'],
         ['slug' => 'nhac-thien', 'label' => 'Nhạc thiền', 'icon' => 'fa-music'],
         ['slug' => 'lien-he-ho-tro', 'label' => 'Liên hệ hỗ trợ', 'icon' => 'fa-headset'],

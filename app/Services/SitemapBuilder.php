@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DharmaLecture;
 use App\Models\Post;
 use App\Models\VegetarianRecipe;
 use App\Models\Scripture;
@@ -17,13 +18,14 @@ class SitemapBuilder
     private const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
     /** @var list<string> */
-    public const SECTIONS = ['main', 'kinh', 'blog', 'tools'];
+    public const SECTIONS = ['main', 'kinh', 'blog', 'mon-an', 'tools'];
 
     /** @var array<string, string> */
     private const SECTION_LABELS = [
         'main' => 'Trang chính',
         'kinh' => 'Kinh Phật',
         'blog' => 'Bài viết',
+        'mon-an' => 'Món chay',
         'tools' => 'Tiện ích',
     ];
 
@@ -100,6 +102,7 @@ class SitemapBuilder
             'main' => $this->mainEntries(),
             'kinh' => $this->kinhEntries(),
             'blog' => $this->blogEntries(),
+            'mon-an' => $this->monAnEntries(),
             'tools' => $this->toolEntries(),
             default => [],
         };
@@ -198,7 +201,7 @@ class SitemapBuilder
     /** @return list<array{loc: string, lastmod: ?CarbonInterface, changefreq: string, priority: string}> */
     private function mainEntries(): array
     {
-        return [
+        $entries = [
             $this->entry(
                 route('home'),
                 $this->latestContentTimestamp(),
@@ -206,6 +209,17 @@ class SitemapBuilder
                 config('seo.priorities.home'),
             ),
         ];
+
+        if (DharmaLecture::query()->published()->exists()) {
+            $entries[] = $this->entry(
+                route('lectures.index'),
+                DharmaLecture::query()->published()->max('updated_at'),
+                config('seo.changefreq.lectures'),
+                config('seo.priorities.lectures'),
+            );
+        }
+
+        return $entries;
     }
 
     /** @return list<array{loc: string, lastmod: ?CarbonInterface, changefreq: string, priority: string}> */
@@ -239,14 +253,7 @@ class SitemapBuilder
     /** @return list<array{loc: string, lastmod: ?CarbonInterface, changefreq: string, priority: string}> */
     private function blogEntries(): array
     {
-        $entries = [
-            $this->entry(
-                route('recipes.index'),
-                VegetarianRecipe::query()->published()->max('updated_at'),
-                config('seo.changefreq.posts'),
-                config('seo.priorities.posts'),
-            ),
-        ];
+        $entries = [];
 
         Post::query()
             ->whereNotNull('published_at')
@@ -269,6 +276,21 @@ class SitemapBuilder
                 );
             });
 
+        return $entries;
+    }
+
+    /** @return list<array{loc: string, lastmod: ?CarbonInterface, changefreq: string, priority: string}> */
+    private function monAnEntries(): array
+    {
+        $entries = [
+            $this->entry(
+                route('recipes.index'),
+                VegetarianRecipe::query()->published()->max('updated_at'),
+                config('seo.changefreq.recipes'),
+                config('seo.priorities.recipes'),
+            ),
+        ];
+
         VegetarianRecipe::query()
             ->published()
             ->orderByDesc('published_at')
@@ -284,8 +306,8 @@ class SitemapBuilder
                 $entries[] = $this->entry(
                     route('recipes.show', $recipe),
                     $lastmod,
-                    config('seo.changefreq.posts'),
-                    config('seo.priorities.posts'),
+                    config('seo.changefreq.recipes'),
+                    config('seo.priorities.recipes'),
                 );
             });
 
@@ -332,13 +354,21 @@ class SitemapBuilder
 
     private function entry(
         string $loc,
-        ?CarbonInterface $lastmod,
+        CarbonInterface|string|null $lastmod,
         string $changefreq,
         string $priority,
     ): array {
+        if ($lastmod instanceof CarbonInterface) {
+            $parsedLastmod = $lastmod;
+        } elseif (is_string($lastmod) && $lastmod !== '') {
+            $parsedLastmod = Carbon::parse($lastmod);
+        } else {
+            $parsedLastmod = null;
+        }
+
         return [
             'loc' => $loc,
-            'lastmod' => $lastmod,
+            'lastmod' => $parsedLastmod,
             'changefreq' => $changefreq,
             'priority' => $priority,
         ];
@@ -365,8 +395,10 @@ class SitemapBuilder
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->max('updated_at');
+        $recipeLatest = VegetarianRecipe::query()->published()->max('updated_at');
+        $lectureLatest = DharmaLecture::query()->published()->max('updated_at');
 
-        $candidates = array_filter([$scriptureLatest, $postLatest]);
+        $candidates = array_filter([$scriptureLatest, $postLatest, $recipeLatest, $lectureLatest]);
 
         if ($candidates === []) {
             return null;

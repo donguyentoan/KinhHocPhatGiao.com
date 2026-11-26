@@ -1,4 +1,10 @@
-@props(['title' => 'Tiện ích', 'showPageHeading' => true])
+@props([
+    'title' => 'Tiện ích',
+    'showPageHeading' => true,
+    'bodyClass' => '',
+    'mainClass' => '',
+    'description' => null,
+])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -7,8 +13,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} — Kinh Học Phật Giáo</title>
-    <x-seo-meta :canonical="request()->url()" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-seo-meta :canonical="request()->url()" :description="$description" />
+    @vite(['resources/css/app.css'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,11 +23,11 @@
     <x-mobile-site-base />
     @stack('head')
 </head>
-<body class="site-mobile-safe bg-[#f9f3e6] text-[#4a2c11] min-h-screen antialiased" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<body class="site-mobile-safe bg-[#f9f3e6] text-[#4a2c11] min-h-screen antialiased {{ $bodyClass }}" style="font-family: 'Plus Jakarta Sans', sans-serif;">
     <x-site-header />
     <x-site-mobile-nav-drawer :active-slug="request()->route('slug')" />
 
-    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 lg:py-10 {{ $mainClass }}">
         <div class="mb-6 lg:mb-8">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-[#8b5e34] hover:text-[#6f4a2b] hover:underline">
                 <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i>

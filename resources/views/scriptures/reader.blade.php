@@ -85,7 +85,6 @@
             width: 100%;
             height: 100%;
             box-sizing: border-box;
-            padding: 14px 18px;
             background: #fffaf2;
             overflow: hidden;
         }
@@ -467,7 +466,7 @@
                     return {
                         /* StPageFlip yêu cầu width/height > 0 ngay cả khi size = 'stretch'
                            (chỉ dùng width/height làm giá trị khởi tạo, kích thước thật do container quyết định). */
-                        width: 380,
+                        width: 500,
                         height: 560,
                         size: 'stretch',
                         minWidth: 280,

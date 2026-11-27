@@ -9,6 +9,7 @@ use App\Models\ScriptureCategory;
 use App\Models\Utility;
 use App\Models\DharmaLecture;
 use App\Models\VegetarianRecipe;
+use App\Support\LunarCalendar;
 use App\Support\PracticeTracker;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -23,11 +24,22 @@ class HomePage extends Component
 
     public string $introDharmaName = '';
 
+    /**
+     * Dữ liệu ngày tháng Âm lịch, render sẵn từ server.
+     *
+     * Trước đây phần này chạy bằng calendar-converter.js (69KB) load blocking ở cuối body,
+     * làm chậm hiển thị. Nay tính trực tiếp bằng App\Support\LunarCalendar.
+     *
+     * @var array<string, string>
+     */
+    public array $calendar = [];
+
     public function mount(): void
     {
         $tracker = app(PracticeTracker::class);
         $profile = $tracker->currentProfile();
         $this->showIntroModal = $tracker->needsIntroPopup($profile);
+        $this->calendar = LunarCalendar::forDisplay();
     }
 
     public function saveIntro(): void

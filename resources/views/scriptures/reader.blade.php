@@ -340,6 +340,7 @@
             let totalPages = 1;
             let currentPage = 1;
             let loadingTasks = new Set();
+            let pendingJumpPage = null;
 
             /* StPageFlip có thể đổi orientation (landscape = 2 trang, portrait = 1 trang)
                khi kích thước container thay đổi → đọc trực tiếp từ thư viện. */
@@ -418,43 +419,52 @@
             }
 
             function gotoPage(page, showClampNotice) {
-                const normalized = normalizePage(page);
-                if (normalized === null) {
-                    jumpMessage.textContent = 'Vui lòng nhập số trang hợp lệ.';
-                    return;
-                }
-                setCurrentPage(normalized, showClampNotice);
-                if (!pageFlip) return;
+    const normalized = normalizePage(page);
+    if (normalized === null) {
+        jumpMessage.textContent = 'Vui lòng nhập số trang hợp lệ.';
+        return;
+    }
 
-                // StPageFlip dùng index 0-based cho turnToPage
-                pageFlip.turnToPage(normalized - 1);
+    setCurrentPage(normalized, showClampNotice);
+    if (!pageFlip) return;
 
-                /* Đồng bộ lại số trang theo spread thực tế mà thư viện đang hiển thị.
-                   Ở chế độ 2 trang, spread chứa trang N có thể là [N-1, N] hoặc [N, N+1].
-                   Giữ số trang người dùng chỉ định nếu trang đó nằm trong spread đang hiển thị. */
-                const actualIndex = pageFlip.getCurrentPageIndex();
-                if (typeof actualIndex === 'number') {
-                    const leftPage = actualIndex + 1;
-                    const rightPage = leftPage + 1;
-                    const onScreen = isSpreadMode()
-                        ? (normalized === leftPage || normalized === rightPage)
-                        : (normalized === leftPage);
+    const targetIndex = normalized - 1;
 
-                    if (onScreen) {
-                        setCurrentPage(normalized, false);
-                    } else {
-                        setCurrentPage(readingPageFrom(actualIndex), false);
-                    }
-                }
-            }
+    if (typeof window.__boostAroundPdfPage === 'function') {
+        window.__boostAroundPdfPage(normalized);
+    }
+
+    // Lưu lại trang người dùng chủ động nhảy tới để sự kiện 'flip' không ghi đè sang trang còn lại trong spread 2 trang
+    pendingJumpPage = normalized;
+
+    if (typeof pageFlip.flip === 'function') {
+        pageFlip.flip(targetIndex, 'bottom');
+    } else if (typeof pageFlip.turnToPage === 'function') {
+        pageFlip.turnToPage(targetIndex);
+    }
+
+    // Fallback đồng bộ ngay nếu turnToPage chạy không phát sự kiện 'flip'
+    const actualIndex = pageFlip.getCurrentPageIndex();
+    if (typeof actualIndex === 'number') {
+        const leftPage = actualIndex + 1;
+        const rightPage = leftPage + 1;
+        const onScreen = isSpreadMode()
+            ? (normalized === leftPage || normalized === rightPage)
+            : (normalized === leftPage);
+
+        if (onScreen) {
+            setCurrentPage(normalized, false);
+        }
+    }
+}
 
             /* Nút mũi tên: nhảy theo bước của chế độ hiển thị hiện tại */
             function goPrevious() {
-                gotoPage(currentPage - stepSize(), false);
+                flipStep('prev');
             }
 
             function goNext() {
-                gotoPage(currentPage + stepSize(), false);
+                flipStep('next');
             }
 
             function collectPageElements() {
@@ -521,10 +531,35 @@
                 pageFlip = new St.PageFlip(bookEl, buildSettings());
 
                 pageFlip.on('flip', function (event) {
-                    /* event.data là index 0-based của trang trái của spread vừa lật */
-                    const index = typeof event.data === 'number' ? event.data : currentPage - 1;
-                    setCurrentPage(readingPageFrom(index), false);
-                });
+    const rawIndex = typeof event.data === 'number'
+        ? event.data
+        : (typeof pageFlip.getCurrentPageIndex === 'function'
+            ? pageFlip.getCurrentPageIndex()
+            : currentPage - 1);
+
+    const safeIndex = Math.max(0, Math.min(totalPages - 1, rawIndex));
+    const leftPage = safeIndex + 1;
+    const rightPage = leftPage + 1;
+
+    let nextPage = readingPageFrom(safeIndex);
+
+    // Nếu vừa nhảy bằng ô "Đi tới trang" và trang đó nằm trong spread đang hiển thị thì giữ nguyên số trang đó
+    if (pendingJumpPage !== null) {
+        const isTargetVisible = isSpreadMode()
+            ? (pendingJumpPage === leftPage || pendingJumpPage === rightPage)
+            : (pendingJumpPage === leftPage);
+        if (isTargetVisible) {
+            nextPage = pendingJumpPage;
+        }
+        pendingJumpPage = null;
+    }
+
+    currentPage = nextPage;
+        jumpMessage.textContent = '';
+        if (document.activeElement !== jumpInput) {
+            jumpInput.value = currentPage;
+        }
+    });
 
                 pageFlip.on('changeOrientation', function () {
                     if (pageFlip) {
@@ -841,9 +876,7 @@
                 if (normalized === null) {
                     jumpMessage.textContent = 'Vui lòng nhập số trang hợp lệ.';
                     setCurrentPage(currentPage, false);
-                    return;
                 }
-                gotoPage(jumpInput.value, true);
             });
 
             prevButtons.forEach(function (button) {
@@ -869,6 +902,32 @@
                 resizeReloadTimer = window.setTimeout(function () {
                     window.location.reload();
                 }, 320);
+            }
+            function flipStep(direction) {
+                if (!pageFlip) {
+                    gotoPage(direction === 'next' ? currentPage + stepSize() : currentPage - stepSize(), false);
+                    return;
+                }
+
+                // Nếu đang ở chế độ PDF và có boostAroundPage, ưu tiên render trang đích trước khi lật
+                const targetPage = normalizePage(
+                    direction === 'next' ? currentPage + stepSize() : currentPage - stepSize()
+                );
+                if (targetPage !== null && typeof window.__boostAroundPdfPage === 'function') {
+                    window.__boostAroundPdfPage(targetPage);
+                }
+
+                // Thử lật có hiệu ứng bằng flipNext / flipPrev; fallback sang turnToPage nếu method không tồn tại
+                if (direction === 'next' && typeof pageFlip.flipNext === 'function') {
+                    pageFlip.flipNext('bottom');
+                    return;
+                }
+                if (direction === 'prev' && typeof pageFlip.flipPrev === 'function') {
+                    pageFlip.flipPrev('bottom');
+                    return;
+                }
+
+                gotoPage(direction === 'next' ? currentPage + stepSize() : currentPage - stepSize(), false);
             }
             window.addEventListener('resize', function () {
                 clearTimeout(viewportDebounceTimer);

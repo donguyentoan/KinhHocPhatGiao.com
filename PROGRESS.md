@@ -64,6 +64,50 @@ Updated: 2026-05-29 (bổ sung session 2026-05-22 → 2026-05-26)
 - Thử virtual reader / thanh điều hướng cố định trên mobile — sau đó **khôi phục mobile về bản gốc** theo yêu cầu (giữ `book-nav` trên/dưới, `syncMobileSlide()`).
 - Desktop: giữ cải tiến booklet; mobile: hành vi như trước khi thử nghiệm.
 
+## Session 2026-11-27 — Thay jQuery Booklet bằng StPageFlip
+
+### Thay đổi
+
+- **Gỡ bỏ hoàn toàn jQuery 1.4.4 + jQuery Booklet 1.1.0** khỏi `resources/views/scriptures/reader.blade.php`.
+  Không còn tham chiếu `jquery.min.js`, `jquery.easing.1.3.js`, `jquery.booklet.1.1.0.{css,min.js}`.
+- **Thêm StPageFlip v2.0.0** (MIT) vào `public/vendor/stpageflip/`:
+  - `page-flip.browser.js` — bản release từ GitHub `Nodlik/StPageFlip` v2.0.0.
+  - `stPageFlip.css` — từ `src/Style/stPageFlip.css`.
+  - `README.md` — ghi nguồn, license, cách dùng và các lưu ý quan trọng của API.
+- Viết lại toàn bộ JS của reader theo API StPageFlip (`loadFromHTML`, `turnToPage`, `updateFromHtml`,
+  `getCurrentPageIndex`, `getOrientation`), không phụ thuộc jQuery.
+
+### Hành vi
+
+- **Desktop (>720px):** `size: 'fixed'` (450×607), spread 2 trang, có bìa + shadow 3D, kéo góc để lật.
+- **Mobile (≤720px):** `size: 'stretch'` + `usePortrait: true` → tự chuyển sang 1 trang khi container < `minWidth × 2`.
+  Vuốt ngang để lật (StPageFlip xử lý sẵn, không cần code swipe tự viết).
+- **Điều hướng:** `stepSize()` đọc `getOrientation()` để nhảy đúng 2 trang (desktop) hoặc 1 trang (mobile).
+  `readingPageFrom()` ánh xạ index 0-based của StPageFlip sang số trang người đọc.
+  Khi người dùng nhảy tới trang N và trang N nằm trong spread đang hiển thị thì giữ nguyên N trên ô nhập.
+- **Text mode:** nội dung kinh giữ nguyên dạng text thật trong `.stf__item` → vẫn select/copy được.
+- **PDF mode:** PDF.js render từng trang ra JPEG data-URL rồi gán vào `<img>` trong page element;
+  dùng `updateFromHtml()` để thay page list sau khi render xong.
+  Page element được đưa vào DOM **trước** khi render ảnh, để `<img>` sẵn sàng nhận dữ liệu.
+
+### Lỗi đã xử lý
+
+- StPageFlip ném `Invalid width or height` nếu `width`/`height` bằng 0, **kể cả khi `size: 'stretch'`**
+  → mobile dùng `width: 380, height: 560` làm giá trị khởi tạo.
+- API thực tế của v2.0.0 là `loadFromHTML()` / `updateFromHtml()` (viết hoa `HTML`),
+  khác với tài liệu cũ ghi `FromHTML()`.
+
+### Lưu ý
+
+- `resources/views/components/sutraDetail.blade.php` và thư mục `public/booklet/` **đã được xóa** trong cùng đợt:
+  - `sutraDetail.blade.php` là view HTML cũ (có sẵn `<html>`/`<head>`), không phải component Blade hợp lệ,
+    không có chỗ nào gọi `<x-sutra-detail>`, và nó tham chiếu ảnh `/images/left_bg.jpg` + `/images/right_bg.jpg`
+    vốn **không tồn tại** trong `public/images/` → đã hỏng từ trước.
+  - `public/booklet/` chỉ chứa asset của jQuery Booklet (`jquery.booklet.1.1.0.{css,min.js}`,
+    `jquery.easing.1.3.js`) và ảnh riêng (`arrow-next.png`, `arrow-prev.png`, `shadow*.png`) —
+    ảnh chỉ được dùng bởi `jquery.booklet.1.1.0.css`, không có tham chiếu bên ngoài.
+- `.env` đã được khôi phục về cấu hình MySQL gốc sau khi tạm dùng SQLite để test.
+
 ### Header & UI
 
 - **Tên dài trong header:** mobile chỉ hiện icon user; hover/active hiện tooltip đầy đủ «Xin chào, {tên}»; desktop (≥640px) vẫn hiện đủ chữ.

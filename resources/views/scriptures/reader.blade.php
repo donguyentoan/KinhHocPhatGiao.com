@@ -15,10 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <link href="/booklet/jquery.booklet.1.1.0.css" type="text/css" rel="stylesheet" media="screen">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
-    <script src="/booklet/jquery.easing.1.3.js"></script>
-    <script src="/booklet/jquery.booklet.1.1.0.min.js"></script>
+    <link href="/vendor/stpageflip/stPageFlip.css" type="text/css" rel="stylesheet">
     <style>
         body { margin: 0; background: #f2ead8; color: #4a2c11; font-family: Georgia, serif; }
         .container { max-width: 1100px; margin: 30px auto; padding: 0 16px; }
@@ -52,10 +49,106 @@
             margin: 22px auto 8px;
             flex-wrap: nowrap;
         }
-        /* Mobile ≤720px: một trang / lần — dùng media query để luôn khớp viewport kể cả khi JS cache sai */
+
+        /* ---------- StPageFlip: container + page ---------- */
+        .book-wrap {
+            width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+        #mybook {
+            position: relative;
+            margin: 0 auto;
+        }
+        #mybook.stf__parent {
+            width: 100%;
+            height: 100%;
+        }
+        #mybook .stf__block {
+            background: #fffaf2;
+            border-radius: 10px;
+            box-shadow: 0 8px 28px rgba(74, 44, 17, 0.1);
+            overflow: hidden;
+        }
+        #mybook .stf__item {
+            background: #fffaf2;
+        }
+        #mybook .stf__item canvas,
+        #mybook .stf__item img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Nội dung text của 1 trang kinh */
+        .sutra-page {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            padding: 14px 18px;
+            background: #fffaf2;
+            overflow: hidden;
+        }
+        .sutra-page p {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.42;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .sutra-page--empty { background: #fffaf2; }
+
+        /* Ảnh PDF render từ pdf.js */
+        .pdf-page {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            background: #fff;
+            display: block;
+        }
+        .pdf-page.is-loading {
+            background: linear-gradient(90deg, #f5eee4 0%, #ffffff 50%, #f5eee4 100%);
+        }
+
+        .book-placeholder { text-align: center; color: #8b5e34; font-weight: 700; margin: 24px auto; }
+
+        .reader-loading {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            background: rgba(255, 250, 242, 0.92);
+            border-radius: 12px;
+        }
+        .reader-loading.is-active { display: flex; }
+        .reader-loading-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 999px;
+            border: 1px solid #d9b68e;
+            background: #fff8ee;
+            color: #6d4621;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(109, 70, 33, 0.18);
+        }
+        .reader-loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e7cfb4;
+            border-top-color: #8b5e34;
+            border-radius: 50%;
+            animation: readerSpin 0.8s linear infinite;
+        }
+        @keyframes readerSpin { to { transform: rotate(360deg); } }
+
+        /* Mobile ≤720px: 1 trang, full width */
         @media (max-width: 720px) {
             body.scripture-reader .container { margin: 12px auto; padding: 0 12px; }
-            /* Hàng 1: hai nút Trước / Sau cạnh nhau; hàng 2: nhảy trang gọn */
             body.scripture-reader .book-nav {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -101,11 +194,7 @@
                 border-radius: 14px;
                 box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
             }
-            body.scripture-reader .jump-label {
-                flex-shrink: 0;
-                font-size: 13px;
-                color: #5c3d1e;
-            }
+            body.scripture-reader .jump-label { flex-shrink: 0; font-size: 13px; color: #5c3d1e; }
             body.scripture-reader .jump-label__full { display: none; }
             body.scripture-reader .jump-label__compact { display: inline; }
             body.scripture-reader .jump-wrap input {
@@ -115,17 +204,8 @@
                 font-size: 16px;
                 border-radius: 10px;
             }
-            body.scripture-reader .jump-wrap .total-pages {
-                font-size: 14px;
-                min-width: auto;
-                color: #6d4621;
-            }
-            body.scripture-reader .jump-go-btn {
-                padding: 8px 16px;
-                border-radius: 10px;
-                font-size: 14px;
-                flex-shrink: 0;
-            }
+            body.scripture-reader .jump-wrap .total-pages { font-size: 14px; min-width: auto; color: #6d4621; }
+            body.scripture-reader .jump-go-btn { padding: 8px 16px; border-radius: 10px; font-size: 14px; flex-shrink: 0; }
             body.scripture-reader .book-nav--bottom {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -156,125 +236,13 @@
             body.scripture-reader #next_page_button_bottom { grid-column: 2; }
             body.scripture-reader .header h1 { font-size: 1.35rem; line-height: 1.35; padding: 0 4px; }
             body.scripture-reader .back-link { font-size: 16px; margin-bottom: 8px; }
-            body.scripture-reader .book-wrap {
-                width: 100%;
-                max-width: 100%;
-                margin: 0 auto;
-            }
-            body.scripture-reader #mybook {
-                width: 100% !important;
-                max-width: 100%;
-                height: auto !important;
-                margin: 0 auto;
-            }
-            body.scripture-reader.pdf-mode #mybook { display: none !important; }
-            body.scripture-reader #mobile_single_reader { display: block !important; }
-            body.scripture-reader:not(.pdf-mode) #mybook .book {
-                display: none;
-                width: 100%;
-                max-width: 100%;
-                height: auto;
-                min-height: 40vh;
-                padding: 18px 16px;
-                box-sizing: border-box;
-                border-radius: 10px;
-                background: #fffaf2;
-                box-shadow: 0 8px 28px rgba(74, 44, 17, 0.1);
-            }
-            body.scripture-reader:not(.pdf-mode) #mybook .book.mobile-slide-active {
-                display: block;
-            }
-            body.scripture-reader:not(.pdf-mode) #mybook .book p {
-                font-size: 17px;
-                line-height: 1.5;
-            }
-        }
-        #mobile_single_reader { display: none; width: 100%; position: relative; }
-        .mobile-single-stack {
-            width: 100%;
-            margin: 0 auto;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 8px 28px rgba(74, 44, 17, 0.12);
-            background: #fff;
-            touch-action: pan-y pinch-zoom;
-        }
-        .mobile-single-slide {
-            display: none;
-            box-sizing: border-box;
-        }
-        .mobile-single-slide.is-active { display: block; }
-        .mobile-single-slide img.pdf-page {
-            width: 100%;
-            height: auto;
-            vertical-align: middle;
-            object-fit: contain;
-            display: block;
-            background: #fff;
-        }
-        .book-wrap { width: 905px; margin: 0 auto; position: relative; }
-        #mybook { width: 900px; height: 607px; margin: 0 auto; display: none; }
-        .reader-loading {
-            position: absolute;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            background: rgba(255, 250, 242, 0.92);
-            border-radius: 12px;
-        }
-        .reader-loading.is-active {
-            display: flex;
-        }
-        .reader-loading-card {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            border-radius: 999px;
-            border: 1px solid #d9b68e;
-            background: #fff8ee;
-            color: #6d4621;
-            font-weight: 700;
-            box-shadow: 0 6px 18px rgba(109, 70, 33, 0.18);
-        }
-        .reader-loading-spinner {
-            width: 20px;
-            height: 20px;
-            border: 3px solid #e7cfb4;
-            border-top-color: #8b5e34;
-            border-radius: 50%;
-            animation: readerSpin 0.8s linear infinite;
-        }
-        @keyframes readerSpin {
-            to { transform: rotate(360deg); }
-        }
-        #mybook .book { padding: 10px 16px 6px; height: 100%; box-sizing: border-box; }
-        .pdf-mode #mybook .book { padding: 0; }
-        #mybook .b-next,
-        #mybook .b-prev { text-indent: -9999px; overflow: hidden; }
-        #mybook .book p {
-            margin: 0;
-            font-size: 18px;
-            line-height: 1.42;
-            text-align: left;
-            box-sizing: border-box;
-        }
-        .book-placeholder { text-align: center; color: #8b5e34; font-weight: 700; margin: 24px auto; }
-        .pdf-page {
-            width: 100%;
-            height: 100%;
-            object-fit: fill; /* Đã cập nhật thành fill để tràn viền */
-            background: #fff;
-            display: block;
-        }
-        .pdf-page.is-loading {
-            background: linear-gradient(90deg, #f5eee4 0%, #ffffff 50%, #f5eee4 100%);
+            body.scripture-reader .book-wrap { width: 100%; max-width: 100%; }
+            body.scripture-reader .sutra-page { padding: 16px 14px; }
+            body.scripture-reader .sutra-page p { font-size: 17px; line-height: 1.5; }
         }
     </style>
 </head>
-<body class="scripture-reader {{ $pdfUrl ? 'pdf-mode' : '' }}">
+<body class="scripture-reader">
     <x-site-header class="shrink-0" active-slug="doc-kinh" />
     <x-site-mobile-nav-drawer active-slug="doc-kinh" />
     <div class="container">
@@ -299,31 +267,37 @@
             </button>
         </div>
         <div id="jump_message" class="jump-message"></div>
-        <div class="book-wrap">
+        <div class="book-wrap" id="book_wrap">
             <div id="reader_loading" class="reader-loading">
                 <div class="reader-loading-card">
                     <span class="reader-loading-spinner" aria-hidden="true"></span>
                     <span id="reader_loading_text">Đang tải dữ liệu kinh...</span>
                 </div>
             </div>
-            <div id="mobile_single_reader" class="mobile-single-reader" hidden aria-live="polite">
-                <div id="mobile_single_stack" class="mobile-single-stack"></div>
-            </div>
             <div id="mybook">
-                <div class="b-load">
-                    @if($pdfUrl)
-                        <div class="book">
-                            <p class="book-placeholder">Đang tải PDF...</p>
+                @if($pdfUrl)
+                    <div class="stf__parent">
+                        <div class="stf__block">
+                            <div class="stf__item" data-density="hard">
+                                <div class="sutra-page sutra-page--empty">
+                                    <p class="book-placeholder">Đang tải PDF...</p>
+                                </div>
+                            </div>
                         </div>
-                    @else
-                        @foreach($pages as $page)
-                            <div class="book"><p>{!! nl2br(e($page)) !!}</p></div>
-                        @endforeach
-                        @if(count($pages) % 2 !== 0)
-                            <div class="book"><p></p></div>
-                        @endif
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <div class="stf__parent">
+                        <div class="stf__block">
+                            @foreach($pages as $index => $page)
+                                <div class="stf__item">
+                                    <div class="sutra-page">
+                                        <p>{!! nl2br(e($page)) !!}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
         <div class="book-nav book-nav--bottom" aria-label="Điều hướng cuối trang">
@@ -338,91 +312,63 @@
         </div>
     </div>
 
+    <script src="/vendor/stpageflip/page-flip.browser.js"></script>
     <script>
-        $(function () {
-            const MOBILE_SINGLE_QUERY = '(max-width: 720px)';
-            function isMobileReaderLayout() {
-                return window.matchMedia(MOBILE_SINGLE_QUERY).matches;
-            }
-            /* Khớp lần tải đầu — khi đổi qua lại ≤720px ↔ lớn hơn phải reload để PDF/text khởi tạo đúng nhánh */
-            const initialMobileLayout = isMobileReaderLayout();
-            const $mobileReader = $('#mobile_single_reader');
-            const $mobileStack = $('#mobile_single_stack');
+        (function () {
+            'use strict';
 
-            if (initialMobileLayout) {
-                $mobileReader.removeAttr('hidden');
+            const MOBILE_QUERY = '(max-width: 720px)';
+            const DESKTOP_PAGE_WIDTH = 450;
+            const DESKTOP_PAGE_HEIGHT = 607;
+
+            function isMobileLayout() {
+                return window.matchMedia(MOBILE_QUERY).matches;
             }
 
-            const $book = $('#mybook');
-            if (!$book.length) return;
-            if (!initialMobileLayout && !$.fn.booklet) return;
+            const initialMobileLayout = isMobileLayout();
 
-            let resizeReloadTimer = null;
-            let viewportDebounceTimer = null;
-            function readerLayoutCrossedInitial() {
-                return isMobileReaderLayout() !== initialMobileLayout;
-            }
-            function scheduleReloadIfReaderLayoutCrossed() {
-                if (!readerLayoutCrossedInitial()) return;
-                clearTimeout(resizeReloadTimer);
-                resizeReloadTimer = window.setTimeout(function () {
-                    window.location.reload();
-                }, 320);
-            }
-            const mqLayout = window.matchMedia(MOBILE_SINGLE_QUERY);
-            function onMediaQueryChange() {
-                scheduleReloadIfReaderLayoutCrossed();
-            }
-            if (mqLayout.addEventListener) {
-                mqLayout.addEventListener('change', onMediaQueryChange);
-            } else if (mqLayout.addListener) {
-                mqLayout.addListener(onMediaQueryChange);
-            }
-            function onWindowViewportChanged() {
-                clearTimeout(viewportDebounceTimer);
-                viewportDebounceTimer = window.setTimeout(scheduleReloadIfReaderLayoutCrossed, 280);
-            }
-            /* jQuery 1.4 (read page) không có .on() — dùng .bind() */
-            $(window).bind('resize orientationchange', onWindowViewportChanged);
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', onWindowViewportChanged);
-            }
+            const bookEl = document.getElementById('mybook');
+            const loadingEl = document.getElementById('reader_loading');
+            const loadingTextEl = document.getElementById('reader_loading_text');
+            const jumpInput = document.getElementById('jump_to_page');
+            const jumpButton = document.getElementById('jump_to_page_button');
+            const totalPagesLabel = document.getElementById('total_pages_label');
+            const jumpMessage = document.getElementById('jump_message');
+            const prevButtons = [document.getElementById('prev_page_button'), document.getElementById('prev_page_button_bottom')];
+            const nextButtons = [document.getElementById('next_page_button'), document.getElementById('next_page_button_bottom')];
 
-            let bookletInitialized = false;
+            let pageFlip = null;
             let totalPages = 1;
             let currentPage = 1;
-            let prioritizeVisiblePages = function () {};
-            let isPageReady = function () { return true; };
-            let waitForPageReady = function () { return Promise.resolve(); };
-            const $jumpInput = $('#jump_to_page');
-            const $jumpButton = $('#jump_to_page_button');
-            const $totalPagesLabel = $('#total_pages_label');
-            const $jumpMessage = $('#jump_message');
-            const $prevButton = $('#prev_page_button, #prev_page_button_bottom');
-            const $nextButton = $('#next_page_button, #next_page_button_bottom');
-            const $readerLoading = $('#reader_loading');
-            const $readerLoadingText = $('#reader_loading_text');
-            const loadingTasks = new Set();
+            let loadingTasks = new Set();
+
+            /* StPageFlip có thể đổi orientation (landscape = 2 trang, portrait = 1 trang)
+               khi kích thước container thay đổi → đọc trực tiếp từ thư viện. */
+            function isSpreadMode() {
+                if (!pageFlip) return !initialMobileLayout;
+                return pageFlip.getOrientation() === 'landscape';
+            }
+
+            /* Số trang nhảy mỗi lần bấm nút mũi tên (desktop lật 2 trang, mobile lật 1 trang) */
+            function stepSize() {
+                return isSpreadMode() ? 2 : 1;
+            }
 
             function setReaderLoading(active, message) {
                 if (message) {
-                    $readerLoadingText.text(message);
+                    loadingTextEl.textContent = message;
                 }
-                if (active) {
-                    $readerLoading.addClass('is-active');
-                } else {
-                    $readerLoading.removeClass('is-active');
-                }
+                loadingEl.classList.toggle('is-active', !!active);
             }
 
-            function beginLoadingTask(taskKey, message) {
-                loadingTasks.add(taskKey);
+            function beginLoadingTask(key, message) {
+                loadingTasks.add(key);
                 setReaderLoading(true, message);
             }
 
-            function endLoadingTask(taskKey) {
-                loadingTasks.delete(taskKey);
-                if (!loadingTasks.size) {
+            function endLoadingTask(key) {
+                loadingTasks.delete(key);
+                if (loadingTasks.size === 0) {
                     setReaderLoading(false);
                 }
             }
@@ -438,190 +384,222 @@
             function setTotalPages(total) {
                 const safeTotal = Math.max(1, parseInt(total, 10) || 1);
                 totalPages = safeTotal;
-                $jumpInput.attr('max', safeTotal);
-                $totalPagesLabel.text('/ ' + safeTotal);
+                jumpInput.setAttribute('max', String(safeTotal));
+                totalPagesLabel.textContent = '/ ' + safeTotal;
                 if (currentPage > safeTotal) {
                     currentPage = safeTotal;
                 }
-                $jumpInput.val(currentPage);
+                jumpInput.value = currentPage;
             }
 
             function setCurrentPage(page, showClampNotice) {
                 const normalized = normalizePage(page);
                 if (normalized === null) return false;
                 currentPage = normalized;
-                $jumpInput.val(currentPage);
+                jumpInput.value = currentPage;
                 if (showClampNotice && parseInt(page, 10) !== normalized) {
-                    $jumpMessage.text('Đã giới hạn trong khoảng 1 đến ' + totalPages + '.');
+                    jumpMessage.textContent = 'Đã giới hạn trong khoảng 1 đến ' + totalPages + '.';
                 } else {
-                    $jumpMessage.text('');
+                    jumpMessage.textContent = '';
                 }
-                prioritizeVisiblePages(currentPage);
                 return true;
             }
 
-            function syncMobileSlide(pageNum) {
-                if (!isMobileReaderLayout()) return;
-                const normalized = normalizePage(pageNum);
-                if (normalized === null) return;
-                if ($mobileStack.children().length) {
-                    $mobileStack.find('.mobile-single-slide').removeClass('is-active');
-                    $mobileStack.find('.mobile-single-slide[data-page="' + normalized + '"]').addClass('is-active');
-                } else {
-                    $book.find('.b-load .book').removeClass('mobile-slide-active');
-                    $book.find('.b-load .book').eq(normalized - 1).addClass('mobile-slide-active');
+            /* Trang đang đọc hiện tại:
+               - portrait (1 trang): chính là currentPageIndex + 1
+               - landscape (2 trang): trang bên phải của spread, tức currentPageIndex + 2
+                 (trừ khi spread chỉ còn 1 trang) */
+            function readingPageFrom(index) {
+                const leftPage = index + 1;
+                if (!isSpreadMode()) {
+                    return leftPage;
                 }
+                const rightPage = leftPage + 1;
+                return rightPage <= totalPages ? rightPage : leftPage;
             }
 
             function gotoPage(page, showClampNotice) {
                 const normalized = normalizePage(page);
                 if (normalized === null) {
-                    $jumpMessage.text('Vui lòng nhập số trang hợp lệ.');
+                    jumpMessage.textContent = 'Vui lòng nhập số trang hợp lệ.';
                     return;
                 }
                 setCurrentPage(normalized, showClampNotice);
-                if (isMobileReaderLayout()) {
-                    syncMobileSlide(normalized);
-                } else if (bookletInitialized && $.fn.booklet) {
-                    // Booklet uses zero-based internal index; convert from human page number.
-                    $book.booklet(normalized - 1);
-                }
-                if (!isPageReady(normalized)) {
-                    beginLoadingTask('goto-page', 'Đang tải trang ' + normalized + '...');
-                    waitForPageReady(normalized).finally(function () {
-                        endLoadingTask('goto-page');
-                    });
+                if (!pageFlip) return;
+
+                // StPageFlip dùng index 0-based cho turnToPage
+                pageFlip.turnToPage(normalized - 1);
+
+                /* Đồng bộ lại số trang theo spread thực tế mà thư viện đang hiển thị.
+                   Ở chế độ 2 trang, spread chứa trang N có thể là [N-1, N] hoặc [N, N+1].
+                   Giữ số trang người dùng chỉ định nếu trang đó nằm trong spread đang hiển thị. */
+                const actualIndex = pageFlip.getCurrentPageIndex();
+                if (typeof actualIndex === 'number') {
+                    const leftPage = actualIndex + 1;
+                    const rightPage = leftPage + 1;
+                    const onScreen = isSpreadMode()
+                        ? (normalized === leftPage || normalized === rightPage)
+                        : (normalized === leftPage);
+
+                    if (onScreen) {
+                        setCurrentPage(normalized, false);
+                    } else {
+                        setCurrentPage(readingPageFrom(actualIndex), false);
+                    }
                 }
             }
 
-            function initBooklet() {
-                if (bookletInitialized || initialMobileLayout) return;
-                bookletInitialized = true;
-                /* Không truyền next/prev vào booklet — các nút do gotoPage() điều khiển để đồng bộ số trang và tránh double-flip */
-                $book.show().booklet({
-                    width: 900,
-                    height: 607,
-                    speed: 750,
-                    direction: 'LTR',
-                    easing: 'easeInOutQuad',
-                    overlays: true,
-                    tabs: false,
-                    pageNumbers: true,
-                    pagePadding: 0 /* Đã thêm pagePadding: 0 để xóa viền xám mặc định */
+            /* Nút mũi tên: nhảy theo bước của chế độ hiển thị hiện tại */
+            function goPrevious() {
+                gotoPage(currentPage - stepSize(), false);
+            }
+
+            function goNext() {
+                gotoPage(currentPage + stepSize(), false);
+            }
+
+            function collectPageElements() {
+                return Array.prototype.slice.call(bookEl.querySelectorAll('.stf__item'));
+            }
+
+            function buildSettings() {
+                if (initialMobileLayout) {
+                    return {
+                        /* StPageFlip yêu cầu width/height > 0 ngay cả khi size = 'stretch'
+                           (chỉ dùng width/height làm giá trị khởi tạo, kích thước thật do container quyết định). */
+                        width: 380,
+                        height: 560,
+                        size: 'stretch',
+                        minWidth: 280,
+                        maxWidth: 900,
+                        minHeight: 380,
+                        maxHeight: 1200,
+                        autoSize: true,
+                        maxShadowOpacity: 0.5,
+                        showCover: false,
+                        mobileScrollSupport: true,
+                        usePortrait: true,
+                        disableFlipByClick: false,
+                        useMouseEvents: true,
+                        swipeDistance: 30,
+                        clickEventForward: true,
+                        showPageCorners: false,
+                        flippingTime: 700,
+                        startPage: 0,
+                        startZIndex: 0,
+                        drawShadow: true
+                    };
+                }
+
+                return {
+                    width: DESKTOP_PAGE_WIDTH,
+                    height: DESKTOP_PAGE_HEIGHT,
+                    size: 'fixed',
+                    autoSize: false,
+                    maxShadowOpacity: 1,
+                    showCover: false,
+                    mobileScrollSupport: true,
+                    usePortrait: false,
+                    disableFlipByClick: false,
+                    useMouseEvents: true,
+                    swipeDistance: 30,
+                    clickEventForward: true,
+                    showPageCorners: true,
+                    flippingTime: 750,
+                    startPage: 0,
+                    startZIndex: 0,
+                    drawShadow: true
+                };
+            }
+
+            function initPageFlip() {
+                if (pageFlip) return;
+                if (typeof St === 'undefined' || !St.PageFlip) return;
+
+                const pages = collectPageElements();
+                if (pages.length === 0) return;
+
+                pageFlip = new St.PageFlip(bookEl, buildSettings());
+
+                pageFlip.on('flip', function (event) {
+                    /* event.data là index 0-based của trang trái của spread vừa lật */
+                    const index = typeof event.data === 'number' ? event.data : currentPage - 1;
+                    setCurrentPage(readingPageFrom(index), false);
                 });
+
+                pageFlip.on('changeOrientation', function () {
+                    if (pageFlip) {
+                        pageFlip.update();
+                    }
+                });
+
+                pageFlip.loadFromHTML(pages);
                 setCurrentPage(1, false);
             }
 
-            function bindJumpControls() {
-                $jumpButton.click(function () {
-                    gotoPage($jumpInput.val(), true);
-                });
+            /**
+             * Thay toàn bộ page element (dùng khi PDF render xong).
+             * Giữ nguyên trang hiện tại.
+             */
+            function replacePages(newPages) {
+                if (!pageFlip) {
+                    renderPageElements(newPages);
+                    initPageFlip();
+                    return;
+                }
+                renderPageElements(newPages);
+                pageFlip.updateFromHtml(collectPageElements());
+            }
 
-                $jumpInput.keydown(function (event) {
-                    if (event.key === 'Enter') {
-                        event.preventDefault();
-                        gotoPage($jumpInput.val(), true);
+            function renderPageElements(pages) {
+                const block = bookEl.querySelector('.stf__block');
+                if (!block) return;
+                block.innerHTML = '';
+                pages.forEach(function (pageHtml) {
+                    const holder = document.createElement('div');
+                    holder.innerHTML = pageHtml;
+                    while (holder.firstChild) {
+                        block.appendChild(holder.firstChild);
                     }
-                });
-
-                $jumpInput.blur(function () {
-                    if ($jumpInput.val() === '') {
-                        setCurrentPage(currentPage, false);
-                        if (isMobileReaderLayout()) {
-                            syncMobileSlide(currentPage);
-                        }
-                        return;
-                    }
-                    const normalized = normalizePage($jumpInput.val());
-                    if (normalized === null) {
-                        $jumpMessage.text('Vui lòng nhập số trang hợp lệ.');
-                        setCurrentPage(currentPage, false);
-                        return;
-                    }
-                    gotoPage($jumpInput.val(), true);
-                });
-
-                $prevButton.click(function () {
-                    gotoPage(currentPage - 1, false);
-                });
-
-                $nextButton.click(function () {
-                    gotoPage(currentPage + 1, false);
                 });
             }
 
-            function initMobileTextReader() {
-                bookletInitialized = true;
-                $book.show();
-                syncMobileSlide(1);
-            }
-
-            function bindMobileSwipe() {
-                if (!initialMobileLayout) return;
-                const el = document.querySelector('.book-wrap');
-                if (!el) return;
-                let startX = 0;
-                let startY = 0;
-                el.addEventListener('touchstart', function (e) {
-                    if (!e.touches.length) return;
-                    startX = e.touches[0].clientX;
-                    startY = e.touches[0].clientY;
-                }, { passive: true });
-                el.addEventListener('touchend', function (e) {
-                    if (!e.changedTouches.length) return;
-                    const dx = e.changedTouches[0].clientX - startX;
-                    const dy = e.changedTouches[0].clientY - startY;
-                    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy)) return;
-                    if (dx < 0) {
-                        gotoPage(currentPage + 1, false);
-                    } else {
-                        gotoPage(currentPage - 1, false);
-                    }
-                }, { passive: true });
+            function buildTextPageHtml(page) {
+                const escaped = String(page)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
+                return '<div class="stf__item"><div class="sutra-page"><p>' + escaped + '</p></div></div>';
             }
 
             function renderTextFallback() {
-                beginLoadingTask('initial-load', 'Đang tải dữ liệu kinh...');
                 const textPages = @json($pages);
-                const fallbackHtml = [];
+                const fallbackPages = [];
 
                 if (Array.isArray(textPages) && textPages.length) {
                     textPages.forEach(function (page) {
-                        const safe = String(page)
-                            .replace(/&/g, '&amp;')
-                            .replace(/</g, '&lt;')
-                            .replace(/>/g, '&gt;')
-                            .replace(/\n/g, '<br>');
-                        fallbackHtml.push('<div class="book"><p>' + safe + '</p></div>');
+                        fallbackPages.push(buildTextPageHtml(page));
                     });
                 } else {
-                    fallbackHtml.push('<div class="book"><p class="book-placeholder">Không có nội dung để hiển thị.</p></div>');
+                    fallbackPages.push('<div class="stf__item"><div class="sutra-page"><p class="book-placeholder">Không có nội dung để hiển thị.</p></div></div>');
                 }
 
-                if (!initialMobileLayout && fallbackHtml.length % 2 !== 0) {
-                    fallbackHtml.push('<div class="book"><p></p></div>');
-                }
-
-                $book.find('.b-load').html(fallbackHtml.join(''));
                 setTotalPages(Array.isArray(textPages) && textPages.length ? textPages.length : 1);
-                if (initialMobileLayout) {
-                    initMobileTextReader();
-                    endLoadingTask('initial-load');
-                    return;
+
+                if (pageFlip) {
+                    replacePages(fallbackPages);
+                } else {
+                    renderPageElements(fallbackPages);
+                    initPageFlip();
                 }
-                initBooklet();
-                endLoadingTask('initial-load');
             }
 
+            /* ================= PDF mode ================= */
             @if($pdfUrl)
-                const $load = $book.find('.b-load');
+            (function () {
                 const pdfUrl = @json($pdfUrl);
-                
-                // Đã cập nhật kích thước đúng bằng 1 trang của quyển sách (Rộng 450, Cao 607)
-                const targetWidth = 450; 
-                const targetHeight = 607;
-                const zoomFactor = 1.0;
-                
+
                 const pdfLibSources = [
                     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
                     'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js',
@@ -654,396 +632,256 @@
                     });
                 }
 
-                function renderPdfMobileSingle() {
+                function resolveWorkerSrc() {
+                    const libSrc = (document.querySelector('script[src*="pdf.min.js"]') || {}).src || '';
+                    if (libSrc.includes('jsdelivr')) return pdfWorkerSources[1];
+                    if (libSrc.includes('unpkg')) return pdfWorkerSources[2];
+                    return pdfWorkerSources[0];
+                }
+
+                function maxRenderSize() {
+                    if (!initialMobileLayout) {
+                        return { maxW: DESKTOP_PAGE_WIDTH, maxH: DESKTOP_PAGE_HEIGHT };
+                    }
+                    const maxW = Math.max(240, Math.floor(window.innerWidth - 24));
+                    const maxH = Math.floor(window.innerHeight * 0.72);
+                    return { maxW: maxW, maxH: maxH };
+                }
+
+                async function renderPdf() {
                     if (typeof pdfjsLib === 'undefined') {
-                        return Promise.reject(new Error('pdfjsLib not found'));
+                        throw new Error('pdfjsLib not found');
                     }
                     beginLoadingTask('initial-load', 'Đang tải PDF...');
 
-                    const libSrc = (document.querySelector('script[src*="pdf.min.js"]') || {}).src || '';
-                    const workerSrc = libSrc.includes('jsdelivr')
-                        ? pdfWorkerSources[1]
-                        : (libSrc.includes('unpkg') ? pdfWorkerSources[2] : pdfWorkerSources[0]);
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = resolveWorkerSrc();
 
-                    function mobilePdfMaxSize() {
-                        const maxW = Math.max(240, Math.floor(window.innerWidth - 24));
-                        const maxH = Math.floor(window.innerHeight * 0.72);
-                        return { maxW: maxW, maxH: maxH };
+                    const pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+                    const originalPageCount = pdfDoc.numPages;
+                    const eagerPageCount = Math.min(initialMobileLayout ? 8 : 10, originalPageCount);
+                    const tinyPlaceholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+                    const renderedPages = {};
+                    const pageWaiters = {};
+                    const queuedPages = {};
+                    const pendingPages = [];
+                    let pumpScheduled = false;
+                    let renderInProgress = false;
+
+                    const pageHtmls = [];
+                    for (let i = 1; i <= originalPageCount; i++) {
+                        pageHtmls.push(
+                            '<div class="stf__item"><div class="sutra-page sutra-page--empty">' +
+                            '<img class="pdf-page is-loading" data-page="' + i + '" src="' + tinyPlaceholder + '" alt="Trang ' + i + '">' +
+                            '</div></div>'
+                        );
                     }
 
-                    return pdfjsLib.getDocument(pdfUrl).promise.then(async function (pdfDoc) {
-                        const originalPageCount = pdfDoc.numPages;
-                        const eagerPageCount = Math.min(8, originalPageCount);
-                        const tinyPlaceholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
-                        const pagesHtml = [];
-                        const renderedPages = {};
-                        const pageWaiters = {};
-                        const queuedPages = {};
-                        const pendingPages = [];
-                        let pumpScheduled = false;
-                        let renderInProgress = false;
+                    setTotalPages(originalPageCount);
 
-                        for (let i = 1; i <= originalPageCount; i++) {
-                            pagesHtml.push(
-                                '<div class="mobile-single-slide' + (i === 1 ? ' is-active' : '') + '" data-page="' + i + '">' +
-                                '<img class="pdf-page is-loading" data-page="' + i + '" src="' + tinyPlaceholder + '" alt="Trang ' + i + '">' +
-                                '</div>'
-                            );
+                    /* Đưa page element (chứa <img>) vào DOM TRƯỚC khi render ảnh,
+                       nếu không các <img> sẽ chưa tồn tại lúc gán dữ liệu. */
+                    if (pageFlip) {
+                        replacePages(pageHtmls);
+                    } else {
+                        renderPageElements(pageHtmls);
+                        initPageFlip();
+                    }
+
+                    function settlePageWaiters(pageNumber) {
+                        const waiters = pageWaiters[pageNumber] || [];
+                        waiters.forEach(function (resolve) { resolve(); });
+                        pageWaiters[pageNumber] = [];
+                    }
+
+                    async function renderPageToImage(pageNumber) {
+                        if (renderedPages[pageNumber]) return;
+
+                        const page = await pdfDoc.getPage(pageNumber);
+                        const viewport = page.getViewport({ scale: 1 });
+                        const limits = maxRenderSize();
+                        const fitScale = Math.min(
+                            limits.maxW / viewport.width,
+                            limits.maxH / viewport.height
+                        );
+                        const scaledViewport = page.getViewport({ scale: fitScale });
+
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const cw = Math.max(1, Math.floor(scaledViewport.width));
+                        const ch = Math.max(1, Math.floor(scaledViewport.height));
+                        canvas.width = cw;
+                        canvas.height = ch;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, cw, ch);
+
+                        const offsetX = Math.floor((cw - scaledViewport.width) / 2);
+                        const offsetY = Math.floor((ch - scaledViewport.height) / 2);
+
+                        await page.render({
+                            canvasContext: ctx,
+                            viewport: scaledViewport,
+                            transform: [1, 0, 0, 1, offsetX, offsetY]
+                        }).promise;
+
+                        const pageImage = canvas.toDataURL('image/jpeg', 0.92);
+                        const img = bookEl.querySelector('img[data-page="' + pageNumber + '"]');
+                        if (img) {
+                            img.setAttribute('src', pageImage);
+                            img.classList.remove('is-loading');
                         }
+                        renderedPages[pageNumber] = true;
+                        settlePageWaiters(pageNumber);
+                    }
 
-                        $mobileStack.html(pagesHtml.join(''));
-                        setTotalPages(originalPageCount);
-
-                        async function renderPageToImage(pageNumber) {
-                            if (renderedPages[pageNumber]) return;
-
-                            const page = await pdfDoc.getPage(pageNumber);
-                            const viewport = page.getViewport({ scale: 1 });
-                            const limits = mobilePdfMaxSize();
-                            const fitScale = Math.min(
-                                limits.maxW / viewport.width,
-                                limits.maxH / viewport.height
-                            );
-                            const scaledViewport = page.getViewport({ scale: fitScale });
-
-                            const canvas = document.createElement('canvas');
-                            const ctx = canvas.getContext('2d');
-                            const cw = Math.max(1, Math.floor(scaledViewport.width));
-                            const ch = Math.max(1, Math.floor(scaledViewport.height));
-                            canvas.width = cw;
-                            canvas.height = ch;
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, cw, ch);
-
-                            const offsetX = Math.floor((cw - scaledViewport.width) / 2);
-                            const offsetY = Math.floor((ch - scaledViewport.height) / 2);
-
-                            await page.render({
-                                canvasContext: ctx,
-                                viewport: scaledViewport,
-                                transform: [1, 0, 0, 1, offsetX, offsetY]
-                            }).promise;
-
-                            const pageImage = canvas.toDataURL('image/jpeg', 0.92);
-                            const $img = $mobileStack.find('img[data-page="' + pageNumber + '"]');
-                            if ($img.length) {
-                                $img.attr('src', pageImage).removeClass('is-loading');
-                            }
-                            renderedPages[pageNumber] = true;
-                            const waiters = pageWaiters[pageNumber] || [];
-                            waiters.forEach(function (resolve) { resolve(); });
-                            pageWaiters[pageNumber] = [];
+                    function enqueuePage(pageNumber, highPriority) {
+                        if (pageNumber < 1 || pageNumber > originalPageCount) return;
+                        if (renderedPages[pageNumber] || queuedPages[pageNumber]) return;
+                        queuedPages[pageNumber] = true;
+                        if (highPriority) {
+                            pendingPages.unshift(pageNumber);
+                        } else {
+                            pendingPages.push(pageNumber);
                         }
+                    }
 
-                        function settlePageWaitersAsDone(pageNumber) {
-                            const waiters = pageWaiters[pageNumber] || [];
-                            waiters.forEach(function (resolve) { resolve(); });
-                            pageWaiters[pageNumber] = [];
-                        }
-
-                        function enqueuePage(pageNumber, highPriority) {
-                            if (pageNumber < 1 || pageNumber > originalPageCount) return;
-                            if (renderedPages[pageNumber] || queuedPages[pageNumber]) return;
-                            queuedPages[pageNumber] = true;
-                            if (highPriority) {
-                                pendingPages.unshift(pageNumber);
-                            } else {
-                                pendingPages.push(pageNumber);
-                            }
-                        }
-
-                        async function pumpRenderQueue() {
-                            if (renderInProgress) return;
-                            const nextPage = pendingPages.shift();
-                            if (!nextPage) return;
-                            delete queuedPages[nextPage];
-                            renderInProgress = true;
-                            try {
-                                await renderPageToImage(nextPage);
-                            } catch (error) {
-                                settlePageWaitersAsDone(nextPage);
-                            } finally {
-                                renderInProgress = false;
-                                schedulePump();
-                            }
-                        }
-
-                        function schedulePump() {
-                            if (pumpScheduled) return;
-                            if (!pendingPages.length) return;
-                            pumpScheduled = true;
-                            const kick = function () {
-                                pumpScheduled = false;
-                                pumpRenderQueue();
-                            };
-                            if (typeof window.requestIdleCallback === 'function') {
-                                window.requestIdleCallback(function () {
-                                    kick();
-                                }, { timeout: 1200 });
-                            } else {
-                                window.setTimeout(kick, 0);
-                            }
-                        }
-
-                        function boostAroundPage(centerPage) {
-                            const safeCenter = normalizePage(centerPage);
-                            if (safeCenter === null) return;
-                            const windowRadius = 4;
-                            const nearby = [];
-                            for (let offset = 0; offset <= windowRadius; offset++) {
-                                const right = safeCenter + offset;
-                                const left = safeCenter - offset;
-                                if (offset === 0) {
-                                    nearby.push(safeCenter);
-                                } else {
-                                    nearby.push(right, left);
-                                }
-                            }
-                            for (let i = 0; i < nearby.length; i++) {
-                                enqueuePage(nearby[i], true);
-                            }
+                    async function pumpRenderQueue() {
+                        if (renderInProgress) return;
+                        const nextPage = pendingPages.shift();
+                        if (!nextPage) return;
+                        delete queuedPages[nextPage];
+                        renderInProgress = true;
+                        try {
+                            await renderPageToImage(nextPage);
+                        } catch (error) {
+                            settlePageWaiters(nextPage);
+                        } finally {
+                            renderInProgress = false;
                             schedulePump();
                         }
+                    }
 
-                        isPageReady = function (pageNumber) {
-                            return !!renderedPages[pageNumber];
+                    function schedulePump() {
+                        if (pumpScheduled) return;
+                        if (!pendingPages.length) return;
+                        pumpScheduled = true;
+                        const kick = function () {
+                            pumpScheduled = false;
+                            pumpRenderQueue();
                         };
-
-                        waitForPageReady = function (pageNumber) {
-                            if (renderedPages[pageNumber]) {
-                                return Promise.resolve();
-                            }
-                            return new Promise(function (resolve) {
-                                if (!pageWaiters[pageNumber]) {
-                                    pageWaiters[pageNumber] = [];
-                                }
-                                pageWaiters[pageNumber].push(resolve);
-                                enqueuePage(pageNumber, true);
-                                schedulePump();
-                            });
-                        };
-
-                        bookletInitialized = true;
-
-                        for (let i = 1; i <= eagerPageCount; i++) {
-                            await renderPageToImage(i);
+                        if (typeof window.requestIdleCallback === 'function') {
+                            window.requestIdleCallback(kick, { timeout: 1200 });
+                        } else {
+                            window.setTimeout(kick, 0);
                         }
+                    }
 
-                        syncMobileSlide(1);
-                        endLoadingTask('initial-load');
-                        prioritizeVisiblePages = boostAroundPage;
-                        prioritizeVisiblePages(1);
-
-                        for (let i = eagerPageCount + 1; i <= originalPageCount; i++) {
-                            enqueuePage(i, false);
+                    function boostAroundPage(centerPage) {
+                        const safeCenter = normalizePage(centerPage);
+                        if (safeCenter === null) return;
+                        const windowRadius = 4;
+                        for (let offset = 0; offset <= windowRadius; offset++) {
+                            enqueuePage(safeCenter + offset, true);
+                            if (offset > 0) {
+                                enqueuePage(safeCenter - offset, true);
+                            }
                         }
                         schedulePump();
-                    });
+                    }
+
+                    // Render các trang đầu trước để hiển thị ngay
+                    // (page element + <img> đã có trong DOM từ bước replacePages ở trên)
+                    for (let i = 1; i <= eagerPageCount; i++) {
+                        await renderPageToImage(i);
+                    }
+
+                    endLoadingTask('initial-load');
+                    boostAroundPage(1);
+
+                    for (let i = eagerPageCount + 1; i <= originalPageCount; i++) {
+                        enqueuePage(i, false);
+                    }
+                    schedulePump();
                 }
 
-                function renderPdfBooklet() {
-                    if (initialMobileLayout) {
-                        return renderPdfMobileSingle();
-                    }
-                    if (typeof pdfjsLib === 'undefined') {
-                        return Promise.reject(new Error('pdfjsLib not found'));
-                    }
-                    beginLoadingTask('initial-load', 'Đang tải PDF...');
-
-                    // Use the same CDN family for worker when possible.
-                    const libSrc = (document.querySelector('script[src*="pdf.min.js"]') || {}).src || '';
-                    const workerSrc = libSrc.includes('jsdelivr')
-                        ? pdfWorkerSources[1]
-                        : (libSrc.includes('unpkg') ? pdfWorkerSources[2] : pdfWorkerSources[0]);
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
-
-                    return pdfjsLib.getDocument(pdfUrl).promise.then(async function (pdfDoc) {
-                        const originalPageCount = pdfDoc.numPages;
-                        const eagerPageCount = Math.min(10, originalPageCount);
-                        const tinyPlaceholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
-                        const pagesHtml = [];
-                        const renderedPages = {};
-                        const pageWaiters = {};
-                        const queuedPages = {};
-                        const pendingPages = [];
-                        let pumpScheduled = false;
-                        let renderInProgress = false;
-
-                        for (let i = 1; i <= originalPageCount; i++) {
-                            pagesHtml.push(
-                                '<div class="book"><img class="pdf-page is-loading" data-page="' + i + '" src="' + tinyPlaceholder + '" alt="Trang ' + i + '"></div>'
-                            );
-                        }
-
-                        if (pagesHtml.length % 2 !== 0) {
-                            pagesHtml.push('<div class="book"><p></p></div>');
-                        }
-
-                        $load.html(pagesHtml.join(''));
-                        setTotalPages(originalPageCount);
-
-                        async function renderPageToImage(pageNumber) {
-                            if (renderedPages[pageNumber]) return;
-
-                            const page = await pdfDoc.getPage(pageNumber);
-                            const viewport = page.getViewport({ scale: 1 });
-                            const fitScale = Math.min(targetWidth / viewport.width, targetHeight / viewport.height);
-                            const renderScale = fitScale * zoomFactor;
-                            const scaledViewport = page.getViewport({ scale: renderScale });
-
-                            const canvas = document.createElement('canvas');
-                            const ctx = canvas.getContext('2d');
-                            canvas.width = targetWidth;
-                            canvas.height = targetHeight;
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, targetWidth, targetHeight);
-
-                            const offsetX = Math.floor((targetWidth - scaledViewport.width) / 2);
-                            const offsetY = Math.floor((targetHeight - scaledViewport.height) / 2);
-
-                            await page.render({
-                                canvasContext: ctx,
-                                viewport: scaledViewport,
-                                transform: [1, 0, 0, 1, offsetX, offsetY]
-                            }).promise;
-
-                            const pageImage = canvas.toDataURL('image/jpeg', 0.92);
-                            const $img = $load.find('img[data-page="' + pageNumber + '"]');
-                            if ($img.length) {
-                                $img.attr('src', pageImage).removeClass('is-loading');
-                            }
-                            renderedPages[pageNumber] = true;
-                            const waiters = pageWaiters[pageNumber] || [];
-                            waiters.forEach(function (resolve) { resolve(); });
-                            pageWaiters[pageNumber] = [];
-                        }
-                        function settlePageWaitersAsDone(pageNumber) {
-                            const waiters = pageWaiters[pageNumber] || [];
-                            waiters.forEach(function (resolve) { resolve(); });
-                            pageWaiters[pageNumber] = [];
-                        }
-
-
-                        function enqueuePage(pageNumber, highPriority) {
-                            if (pageNumber < 1 || pageNumber > originalPageCount) return;
-                            if (renderedPages[pageNumber] || queuedPages[pageNumber]) return;
-                            queuedPages[pageNumber] = true;
-                            if (highPriority) {
-                                pendingPages.unshift(pageNumber);
-                            } else {
-                                pendingPages.push(pageNumber);
-                            }
-                        }
-
-                        async function pumpRenderQueue() {
-                            if (renderInProgress) return;
-                            const nextPage = pendingPages.shift();
-                            if (!nextPage) return;
-                            delete queuedPages[nextPage];
-                            renderInProgress = true;
-                            try {
-                                await renderPageToImage(nextPage);
-                            } catch (error) {
-                                // Keep placeholder if a page fails to render.
-                                settlePageWaitersAsDone(nextPage);
-                            } finally {
-                                renderInProgress = false;
-                                schedulePump();
-                            }
-                        }
-
-                        function schedulePump() {
-                            if (pumpScheduled) return;
-                            if (!pendingPages.length) return;
-                            pumpScheduled = true;
-                            const kick = function () {
-                                pumpScheduled = false;
-                                pumpRenderQueue();
-                            };
-                            if (typeof window.requestIdleCallback === 'function') {
-                                window.requestIdleCallback(function () {
-                                    kick();
-                                }, { timeout: 1200 });
-                            } else {
-                                window.setTimeout(kick, 0);
-                            }
-                        }
-
-                        function boostAroundPage(centerPage) {
-                            const safeCenter = normalizePage(centerPage);
-                            if (safeCenter === null) return;
-                            const windowRadius = 4;
-                            const nearby = [];
-                            for (let offset = 0; offset <= windowRadius; offset++) {
-                                const right = safeCenter + offset;
-                                const left = safeCenter - offset;
-                                if (offset === 0) {
-                                    nearby.push(safeCenter);
-                                } else {
-                                    nearby.push(right, left);
-                                }
-                            }
-                            for (let i = 0; i < nearby.length; i++) {
-                                enqueuePage(nearby[i], true);
-                            }
-                            schedulePump();
-                        }
-
-                        isPageReady = function (pageNumber) {
-                            return !!renderedPages[pageNumber];
-                        };
-
-                        waitForPageReady = function (pageNumber) {
-                            if (renderedPages[pageNumber]) {
-                                return Promise.resolve();
-                            }
-                            return new Promise(function (resolve) {
-                                if (!pageWaiters[pageNumber]) {
-                                    pageWaiters[pageNumber] = [];
-                                }
-                                pageWaiters[pageNumber].push(resolve);
-                                enqueuePage(pageNumber, true);
-                                schedulePump();
-                            });
-                        };
-
-                        for (let i = 1; i <= eagerPageCount; i++) {
-                            await renderPageToImage(i);
-                        }
-
-                        initBooklet();
-                        endLoadingTask('initial-load');
-                        prioritizeVisiblePages = boostAroundPage;
-                        prioritizeVisiblePages(1);
-
-                        for (let i = eagerPageCount + 1; i <= originalPageCount; i++) {
-                            enqueuePage(i, false);
-                        }
-                        schedulePump();
-                    });
-                }
-
-                // Priority: keep original PDF page format; fallback to text only if all PDF sources fail.
                 loadFirstAvailable(pdfLibSources)
-                    .then(renderPdfBooklet)
+                    .then(renderPdf)
                     .catch(function () {
+                        // PDF.js không tải được → lùi về bản text
                         setTotalPages(@json(count($pages)));
                         renderTextFallback();
                     });
+            })();
             @else
+            (function () {
                 beginLoadingTask('initial-load', 'Đang tải dữ liệu kinh...');
                 setTotalPages(@json(count($pages)));
-                if (initialMobileLayout) {
-                    initMobileTextReader();
-                } else {
-                    initBooklet();
-                }
+                initPageFlip();
                 endLoadingTask('initial-load');
+            })();
             @endif
-            bindJumpControls();
-            bindMobileSwipe();
-        });
+
+            /* ================= Điều hướng ================= */
+            jumpButton.addEventListener('click', function () {
+                gotoPage(jumpInput.value, true);
+            });
+
+            jumpInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    gotoPage(jumpInput.value, true);
+                }
+            });
+
+            jumpInput.addEventListener('blur', function () {
+                if (jumpInput.value === '') {
+                    setCurrentPage(currentPage, false);
+                    return;
+                }
+                const normalized = normalizePage(jumpInput.value);
+                if (normalized === null) {
+                    jumpMessage.textContent = 'Vui lòng nhập số trang hợp lệ.';
+                    setCurrentPage(currentPage, false);
+                    return;
+                }
+                gotoPage(jumpInput.value, true);
+            });
+
+            prevButtons.forEach(function (button) {
+                if (!button) return;
+                button.addEventListener('click', function () {
+                    goPrevious();
+                });
+            });
+
+            nextButtons.forEach(function (button) {
+                if (!button) return;
+                button.addEventListener('click', function () {
+                    goNext();
+                });
+            });
+
+            /* Đổi layout desktop ↔ mobile thì reload để khởi tạo lại đúng nhánh */
+            let resizeReloadTimer = null;
+            let viewportDebounceTimer = null;
+            function scheduleReloadIfLayoutCrossed() {
+                if (isMobileLayout() === initialMobileLayout) return;
+                clearTimeout(resizeReloadTimer);
+                resizeReloadTimer = window.setTimeout(function () {
+                    window.location.reload();
+                }, 320);
+            }
+            window.addEventListener('resize', function () {
+                clearTimeout(viewportDebounceTimer);
+                viewportDebounceTimer = window.setTimeout(scheduleReloadIfLayoutCrossed, 280);
+            });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', function () {
+                    clearTimeout(viewportDebounceTimer);
+                    viewportDebounceTimer = window.setTimeout(scheduleReloadIfLayoutCrossed, 280);
+                });
+            }
+        })();
     </script>
 </body>
 </html>
